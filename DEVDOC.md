@@ -241,6 +241,15 @@ exam/
 
 純前端實驗，**不經過 `tools/build-site.mjs`**，每個子資料夾是獨立的單檔頁面（`noindex`，不放進 sitemap）。本機要用 `localhost` 開（WebGPU 需要 secure context，`file://` 不行）；`.claude/launch.json` 的 `site` 設定會用 `python -m http.server 8765` 起伺服器。
 
+### `lab/stpetersburg/`：聖彼得堡賭局模擬
+- **內容**：單檔、**不需要 WebGPU**（任何瀏覽器都能開，`file://` 也行）。付 NT$100 入場，丟硬幣到第一次正面，第 n 次才正面獎金 2ⁿ；顯示投擲次數、獎金、扣掉入場費的淨損益，右側有累計戰績、「第幾次才正面」直方圖（紅色刻度＝理論機率 ½ⁿ）、牌局紀錄。入場費常數 `ENTRY = 100n`。
+- **真隨機**：`crypto.getRandomValues` 取一個 byte 的最低位元（均勻、無偏）。**先抽結果、再演動畫**，所以動畫的圈數、彈跳、晃動用 `Math.random` 只是演出，不影響結果。
+- **3D 硬幣**：純 CSS 3D，沒有 canvas／WebGL。正反兩面是 `translateZ(±t/2)` 的圓盤（反面要用 `rotateX(180deg)`，不能用 `rotateY(180deg)`，否則停在反面時字會倒過來），側邊是 64 片細長矩形（`rotateZ → translateY(-R) → rotateX(90deg)`），深淺相間做出滾邊。硬幣躺在桌面的傾角 `TILT = 52°`，`rotateX(TILT + 翻轉角)`；翻轉角靜止時是 0（正）或 180（反）。**`.stage`、`.cw`、`.coin` 這條祖先鏈不能加 `filter`／`opacity`／`overflow`，會壓平 3D。**
+- **動畫**：`requestAnimationFrame` 手刻，飛行 1150 ms（拋物線 + 旋轉 3～5 圈 + 輕微 Y 軸晃動）接著 480 ms 落地彈跳；陰影隨高度縮小變淡。`flightH()` 依舞台高度算拋出高度。
+- **跳過動畫**：勾選後硬幣直接 `snapCoin`（0.16 s 轉到結果），每 0.5 秒出一次結果（含局與局之間）；可在進行中切換，下一次投擲起生效。「自動連玩」讀 `auto.checked`，取消後打完當局就停。
+- **金額用 BigInt**（`prize = 1n << BigInt(n)`），極端長尾也不會溢位；數字超過一萬時另外顯示「約 X 萬／億／兆」。
+- **注意**：統計只存在記憶體，重新整理歸零（刻意，沒有後端、不存資料）。`window.__stp` 是除錯用的鉤子。
+
 ### `lab/universe/`：WebGPU 星系模擬
 - **模擬**：compute shader，每顆星是「沒有質量的測試粒子」，只受 1~4 個星系核心的引力（軟化點質量 + 帶截斷的暗物質暈）。所以是 O(N×核心數)，不是 O(N²)，百萬顆星也跑得動。核心本身在 CPU 用 leapfrog 積分，並加上簡化的動力學摩擦（`DF_K`、`DF_R`），兩個星系才會真的合併而不是飛過去不回來。
 - **渲染**：每顆星是一個 instanced quad，加法混合畫進 `rgba16float` 的 HDR 貼圖 → 手動降採樣出 mip 鏈當光暈 → composite pass 做色調映射。背景星空與星雲是依鏡頭方向在 composite shader 裡即時算的，不用貼圖。
