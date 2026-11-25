@@ -121,6 +121,11 @@ a { color: var(--accent); }
 }
 
 /* ---------- 考卷頁首 ---------- */
+.resume { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); padding: 20px 18px; margin-top: 8px; }
+.resume h1 { font-size: 1.25rem; margin: 0 0 12px; }
+.resume-info { font-weight: 700; margin: 0 0 6px; }
+.resume-sub { color: var(--muted); margin: 0 0 18px; }
+.resume-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .back { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; font-weight: 700; }
 .exam-head { padding: 4px 0 16px; }
 .exam-head h1 { font-size: 1.7rem; line-height: 1.3; font-variant-numeric: tabular-nums; }

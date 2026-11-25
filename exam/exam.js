@@ -78,7 +78,7 @@
 
   // 正在作答、還沒交卷的考卷狀態；沒有就是 null。離開會丟掉進度（題序也會重新打亂），所以要先確認。
   let live = null;
-  const LEAVE_MSG = '考卷還沒交卷，離開會失去目前的作答進度。確定要離開嗎？';
+  const LEAVE_MSG = '考卷還沒交卷。作答進度會保留在這支手機，下次打開同一份考卷可以接著寫。確定要離開嗎？';
   const leaving = () => live != null && !live.submitted;
   let currentHash = location.hash;
 
@@ -121,7 +121,7 @@
   document.addEventListener('click', (e) => {
     const a = e.target instanceof Element && e.target.closest('a[href^="#/"]');
     if (!a || !leaving() || a.getAttribute('href') === currentHash) return;
-    if (ask(LEAVE_MSG)) live = null; // 已經同意離開，接著的 hashchange 不再重複詢問
+    if (ask(LEAVE_MSG)) { saveProgress(live); live = null; } // 已經同意離開，接著的 hashchange 不再重複詢問
     else e.preventDefault();
   });
 
@@ -220,7 +220,7 @@
                   h('span', { class: 'exam-date', text: ex.title }),
                   h('span', { class: 'exam-count', text: `${ex.questionCount} 題` }),
                   h('span', { class: 'exam-scope', text: ex.scope }),
-                  h('span', { class: 'exam-go', 'aria-hidden': 'true', text: '開始作答 ›' })
+                  h('span', { class: 'exam-go', 'aria-hidden': 'true', text: readProgress(ex.id) ? '繼續作答 ›' : '開始作答 ›' })
                 )
           )))
       : h('p', { class: 'status', text: '目前還沒有考卷。' });
@@ -253,26 +253,28 @@
     return { sections: [{ title: null, type: 'single', points: 1, shuffle: true, questions: exam.questions }], legacy: true };
   }
 
-  function buildState(exam) {
+  // snap：從本機存檔還原時帶入（題序、選項順序、答案、作答時間），沒有就是全新作答
+  function buildState(exam, id, snap) {
     const { sections, legacy } = normalize(exam);
     const items = [];
-    const secs = sections.map((sec) => {
+    const secs = sections.map((sec, si) => {
       const type = sec.type;
       const points = sec.points || 1;
-      const order = sec.questions.map((_, i) => i);
-      if (type !== 'cloze' && (sec.shuffle ?? SHUFFLE_DEFAULT[type])) shuffle(order);
+      let order = sec.questions.map((_, i) => i);
+      if (snap) order = snap.order[si];
+      else if (type !== 'cloze' && (sec.shuffle ?? SHUFFLE_DEFAULT[type])) shuffle(order);
       const secObj = { sec, type, points, items: [] };
       for (const qi of order) {
         const q = sec.questions[qi];
-        const it = { n: items.length + 1, q, secObj, type, points, blanks: [] };
+        const it = { n: items.length + 1, qi, q, secObj, type, points, blanks: [] };
         if (type === 'spell') {
-          it.typed = '';
+          it.typed = snap ? snap.ans[it.n - 1] : '';
         } else {
-          const optOrder = [0, 1, 2, 3];
-          if (exam.shuffleOptions) shuffle(optOrder);
+          const optOrder = snap ? snap.opt[it.n - 1].slice() : [0, 1, 2, 3];
+          if (!snap && exam.shuffleOptions) shuffle(optOrder);
           it.optOrder = optOrder;
           it.correct = optOrder.indexOf(q.answer);
-          it.picked = null;
+          it.picked = snap ? snap.ans[it.n - 1] : null;
         }
         items.push(it);
         secObj.items.push(it);
@@ -280,8 +282,88 @@
       return secObj;
     });
     // stats：作答時間與「離開頁面」紀錄，交卷後顯示在成績單上
-    return { exam, legacy, secs, items, submitted: false, stats: { start: Date.now(), end: null, leaves: 0, awayMs: 0 } };
+    const stats = { start: Date.now(), end: null, leaves: 0, awayMs: 0 };
+    const state = { id, sig: examSig(exam), exam, legacy, secs, items, submitted: false, restored: !!snap, stats };
+    if (snap) {
+      // 還原時：作答時間接續（不含關掉的空窗），但「中斷」本身算一次離開頁面
+      stats.start = Date.now() - snap.elapsed;
+      stats.leaves = snap.leaves + 1;
+      stats.awayMs = snap.awayMs + Math.max(0, Date.now() - snap.savedAt);
+    }
+    return state;
   }
+
+  /* ---------- 作答進度：存在這台裝置的瀏覽器（localStorage），不上傳 ---------- */
+
+  // 滑掉、重新整理、手機把背景分頁回收、整個瀏覽器被關掉，進度都還在。
+  // 存的是「題序＋選項順序＋答案＋作答時間」；考卷內容一改（簽章不同）就不還原，避免題目錯位。
+  const PROG_KEY = (id) => 'tyl-exam-progress:' + id;
+  const PROG_TTL = 14 * 86400000;
+
+  function examSig(exam) {
+    const s = JSON.stringify(exam);
+    let x = 0x811c9dc5;
+    for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 0x01000193); }
+    return (x >>> 0).toString(16) + ':' + s.length;
+  }
+
+  const isPerm = (a, n) => Array.isArray(a) && a.length === n && new Set(a).size === n && a.every((v) => Number.isInteger(v) && v >= 0 && v < n);
+
+  // 存檔格式是否能套回這份考卷（內容或結構不符就當作沒有存檔）
+  function snapFits(snap, exam) {
+    try {
+      const { sections } = normalize(exam);
+      if (!snap || snap.v !== 1 || snap.sig !== examSig(exam)) return false;
+      if (!Array.isArray(snap.order) || snap.order.length !== sections.length) return false;
+      let n = 0;
+      for (let si = 0; si < sections.length; si++) {
+        const sec = sections[si];
+        if (!isPerm(snap.order[si], sec.questions.length)) return false;
+        for (let k = 0; k < sec.questions.length; k++, n++) {
+          const a = snap.ans[n];
+          if (sec.type === 'spell') { if (typeof a !== 'string') return false; }
+          else if (!isPerm(snap.opt[n], 4) || !(a === null || (Number.isInteger(a) && a >= 0 && a < 4))) return false;
+        }
+      }
+      return snap.ans.length === n && snap.opt.length === n &&
+        Number.isFinite(snap.elapsed) && Number.isFinite(snap.savedAt) &&
+        Number.isInteger(snap.leaves) && Number.isFinite(snap.awayMs);
+    } catch (e) { return false; }
+  }
+
+  function readProgress(id) {
+    try {
+      const raw = localStorage.getItem(PROG_KEY(id));
+      if (!raw) return null;
+      const snap = JSON.parse(raw);
+      if (!snap || Date.now() - snap.savedAt > PROG_TTL) { clearProgress(id); return null; }
+      return snap;
+    } catch (e) { return null; }
+  }
+
+  function clearProgress(id) {
+    try { localStorage.removeItem(PROG_KEY(id)); } catch (e) { /* 無痕模式等：沒存檔功能而已 */ }
+  }
+
+  const ansCount = (snap) => snap.ans.filter((a) => (typeof a === 'string' ? a.trim() !== '' : a != null)).length;
+
+  function saveProgress(state) {
+    if (!state || state.submitted || !state.id) return;
+    try {
+      if (!state.items.some(answered)) { clearProgress(state.id); return; }
+      localStorage.setItem(PROG_KEY(state.id), JSON.stringify({
+        v: 1, sig: state.sig, savedAt: Date.now(), elapsed: Date.now() - state.stats.start,
+        leaves: state.stats.leaves, awayMs: state.stats.awayMs,
+        order: state.secs.map((s) => s.items.map((it) => it.qi)),
+        opt: state.items.map((it) => it.optOrder || null),
+        ans: state.items.map((it) => (it.type === 'spell' ? it.typed : it.picked))
+      }));
+    } catch (e) { /* 存不了就算了，作答照常 */ }
+  }
+
+  // 離開／切到背景那一刻再存一次（補上作答時間與離開次數）
+  window.addEventListener('pagehide', () => saveProgress(live));
+  document.addEventListener('visibilitychange', () => { if (document.hidden) saveProgress(live); });
 
   const normSpell = (t) => String(t).trim().toLowerCase().replace(/\s+/g, ' ');
   const answered = (it) => (it.type === 'spell' ? it.typed.trim() !== '' : it.picked != null);
@@ -534,7 +616,7 @@
     const totalPts = items.reduce((n, it) => n + it.points, 0);
 
     const list = h('div', { class: 'questions', id: 'questions' });
-    const redo = () => { renderExam(buildState(exam)); window.scrollTo(0, 0); };
+    const redo = () => { clearProgress(state.id); renderExam(buildState(exam, state.id)); window.scrollTo(0, 0); };
 
     // 作答中：底部進度列與「尚未作答」清單
     let bar = null, todoBox = null, submitBtn = null, progText = null, progSub = null, meter = null;
@@ -543,6 +625,7 @@
       const done = total - missing.length;
       progText.textContent = `已作答 ${done} / ${total}`;
       progSub.textContent = missing.length ? `還有 ${missing.length} 題沒寫` : '全部寫完了，可以交卷';
+      saveProgress(state);
       meter.firstChild.style.width = `${(done / total) * 100}%`;
       submitBtn.disabled = missing.length > 0;
       todoBox.hidden = missing.length === 0 || done === 0;
@@ -575,17 +658,19 @@
         if (items.some((it) => !answered(it))) return;
         state.submitted = true;
         state.stats.end = Date.now();
+        clearProgress(state.id);
         renderExam(state, { focusSummary: true });
       });
       todoBox = h('section', { class: 'todo-box', hidden: true },
         h('h2', { text: '還沒寫的題號' }),
         h('div', { class: 'chips' })
       );
-      const timeEl = h('div', { class: 'bar-time', 'aria-hidden': 'true', text: '0:00' });
+      const timeEl = h('div', { class: 'bar-time', 'aria-hidden': 'true', text: fmtDur(Date.now() - state.stats.start) });
       const warnEl = h('div', { class: 'bar-warn', role: 'alert', hidden: true });
       onAwayChange = () => {
         warnEl.hidden = false;
         warnEl.textContent = `⚠ ${awayText(state.stats)}，會記錄在成績單上`;
+        saveProgress(state);
       };
       timerId = setInterval(() => { timeEl.textContent = fmtDur(Date.now() - state.stats.start); }, 1000);
       bar = h('div', { class: 'bar' },
@@ -599,6 +684,11 @@
       );
       app.replaceChildren(back, head, list, todoBox, bar);
       refresh();
+      if (state.restored) {
+        // 從存檔接續：中斷那一次已算進離開次數，這裡先把提示亮出來
+        warnEl.hidden = false;
+        warnEl.textContent = `已還原上次的作答。⚠ ${awayText(state.stats)}，會記錄在成績單上`;
+      }
     } else {
       const summary = summaryEl(state, {
         redo,
@@ -627,7 +717,39 @@
       return;
     }
     if (token !== routeToken) return;
-    renderExam(buildState(exam));
+    const snap = readProgress(id);
+    if (snap && !snapFits(snap, exam)) { clearProgress(id); return start(); } // 考卷改過了，舊進度作廢
+    if (snap) { showResume(exam, id, snap); return; }
+    start();
+
+    function start() {
+      renderExam(buildState(exam, id));
+      window.scrollTo(0, 0);
+    }
+  }
+
+  // 有沒交完的進度：讓學生選接續或重來（同一支手機可能換人寫，所以不自動套用）
+  function showResume(exam, id, snap) {
+    document.title = `${exam.title}｜${BASE_TITLE}`;
+    const total = snap.ans.length;
+    app.replaceChildren(
+      h('a', { class: 'back', href: '#/', text: '‹ 考卷列表' }),
+      h('section', { class: 'resume', 'aria-label': '接續作答' },
+        h('h1', { text: exam.title }),
+        h('p', { class: 'resume-info', text: `找到上次還沒交卷的作答：已寫 ${ansCount(snap)} / ${total} 題（${fmtStamp(snap.savedAt)} 存檔）。` }),
+        h('p', { class: 'resume-sub', text: '進度只存在這支手機的瀏覽器裡。要接著寫，還是清掉重來？' }),
+        h('div', { class: 'resume-actions' },
+          h('button', {
+            type: 'button', class: 'btn primary', text: '繼續上次作答',
+            onclick: () => { renderExam(buildState(exam, id, snap)); window.scrollTo(0, 0); }
+          }),
+          h('button', {
+            type: 'button', class: 'btn', text: '重新開始',
+            onclick: () => { clearProgress(id); renderExam(buildState(exam, id)); window.scrollTo(0, 0); }
+          })
+        )
+      )
+    );
     window.scrollTo(0, 0);
   }
 
@@ -635,6 +757,7 @@
 
   function route() {
     const token = ++routeToken;
+    saveProgress(live); // 離開前補存最新狀態（作答時間、離開次數）
     live = null;
     clearInterval(timerId);
     const m = location.hash.match(/^#\/exam\/([^/?#]+)/);
