@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="zh-Hant" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>蒙提霍爾問題 · GambleLab</title>
+<link rel="stylesheet" href="../shared/gl.css">
+<style>
+  .doors { display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; perspective: 1000px; margin: 6px auto 0; }
+  .door { position: relative; width: 150px; height: 236px; cursor: pointer; border-radius: 10px 10px 2px 2px; transition: transform .2s, box-shadow .3s; }
+  .door .frame { position: absolute; inset: 0; border: 8px solid #3a2410; border-bottom-width: 4px; border-radius: 10px 10px 2px 2px; display: grid; place-items: center; overflow: hidden;
+    background: radial-gradient(ellipse at 50% 70%, #3b2b17, #0b0704 75%); box-shadow: inset 0 0 36px #000, 0 10px 24px rgba(0, 0, 0, .55); }
+  .door .prize { font-size: 70px; line-height: 1; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .6)); opacity: 0; transform: scale(.4); transition: .45s .25s; }
+  .door.open .prize { opacity: 1; transform: scale(1); }
+  .door .leaf { position: absolute; inset: 0; transform-origin: 0 50%; transition: transform .75s cubic-bezier(.5, .1, .25, 1); border-radius: 3px 3px 0 0;
+    background: repeating-linear-gradient(90deg, rgba(0, 0, 0, .07) 0 3px, transparent 3px 9px), linear-gradient(180deg, #a86a2c, #86501d 55%, #6b3e14);
+    box-shadow: inset 0 0 0 5px rgba(60, 30, 5, .55), inset 0 0 0 7px rgba(255, 210, 140, .15); display: grid; place-items: center; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .door.open .leaf { transform: rotateY(-112deg); }
+  .door .leaf b { font-family: var(--serif); font-size: 52px; color: #ffe2a8; text-shadow: 0 2px 0 #3d1f05, 0 0 14px rgba(255, 210, 120, .35); }
+  .door .leaf i { position: absolute; right: 12%; top: 54%; width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff6c8, #e2a626 60%, #7c4f08); box-shadow: 0 2px 3px rgba(0, 0, 0, .6); }
+  .door:not(.open):hover { transform: translateY(-4px); }
+  .door.picked { box-shadow: 0 0 0 3px #ffe49a, 0 0 34px 6px rgba(245, 196, 81, .6); }
+  .door.other { box-shadow: 0 0 0 3px #8fc8ff, 0 0 34px 6px rgba(111, 180, 255, .55); animation: breathe 1.2s ease-in-out infinite alternate; }
+  .door.final.win { box-shadow: 0 0 0 4px #3ee58f, 0 0 46px 10px rgba(62, 229, 143, .6); }
+  .door.final.lose { box-shadow: 0 0 0 4px #ff5468, 0 0 40px 8px rgba(255, 84, 104, .45); }
+  .door .tagl { position: absolute; left: 0; right: 0; bottom: -28px; text-align: center; font-size: 12.5px; font-weight: 700; letter-spacing: .1em; color: #ffe49a; opacity: 0; transition: opacity .3s; white-space: nowrap; }
+  .door.picked .tagl, .door.other .tagl { opacity: 1; }
+  .door.other .tagl { color: #8fc8ff; }
+  @keyframes breathe { from { filter: brightness(1); } to { filter: brightness(1.25); } }
+
+  .doors.n3 { margin-bottom: 36px; }
+  .doors.n10 { gap: 14px 12px; max-width: 760px; margin-bottom: 36px; }
+  .doors.n10 .door { width: 118px; height: 170px; }
+  .doors.n10 .door .prize { font-size: 46px; }
+  .doors.n10 .door .leaf b { font-size: 34px; }
+  .doors.n100 { gap: 5px; max-width: 640px; perspective: 600px; margin-bottom: 20px; }
+  .doors.n100 .door { width: 56px; height: 76px; }
+  .doors.n100 .door .frame { border-width: 3px 3px 2px; }
+  .doors.n100 .door .prize { font-size: 24px; }
+  .doors.n100 .door .leaf b { font-size: 15px; }
+  .doors.n100 .door .leaf i { width: 6px; height: 6px; }
+  .doors.n100 .door .tagl { display: none; }
+  .doors.n100 .door.picked, .doors.n100 .door.other { z-index: 2; }
+
+  .rate { font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="wrap">
+  <header class="top">
+    <a class="back" href="../">← GambleLab</a>
+    <h1>蒙提霍爾問題</h1>
+    <p class="tag"><i>♠</i>MONTY HALL PROBLEM<i>♣</i></p>
+    <p class="rule">三扇門，一扇後面是<b>車</b>，兩扇是<b>山羊</b>。你先選一扇，<b>知道答案的主持人</b>會打開另一扇有羊的門，然後問你：要<b>換門</b>還是<b>堅持</b>？<br>多數人覺得剩兩扇、各 50%，沒差。實際玩幾局，再跑幾千局看看。</p>
+  </header>
+
+  <section class="felt">
+    <div class="opts">
+      <label class="opt">門的數量
+        <select id="nSel">
+          <option value="3">3 扇（經典版）</option>
+          <option value="10">10 扇</option>
+          <option value="100">100 扇（直覺極限）</option>
+        </select>
+      </label>
+    </div>
+    <div class="plates">
+      <div class="plate"><span class="k">已玩局數</span><b class="v" id="pAll">0</b><span class="s">堅持 + 換門</span></div>
+      <div class="plate"><span class="k">堅持原選 勝率</span><b class="v rate" id="pStay" style="color:#ff8d9b">—</b><span class="s" id="pStayS">0 / 0</span></div>
+      <div class="plate"><span class="k">換門 勝率</span><b class="v rate" id="pSwap" style="color:var(--win)">—</b><span class="s" id="pSwapS">0 / 0</span></div>
+    </div>
+
+    <div class="msg" id="msg"></div>
+    <div class="doors n3" id="doors"></div>
+
+    <div class="controls">
+      <button class="btn" id="bStay" disabled>堅持原選</button>
+      <button class="btn blue" id="bSwap" disabled>換另一扇</button>
+      <button class="btn ghost" id="bAgain" disabled>再玩一局</button>
+    </div>
+
+    <div class="tools">
+      <span class="lbl">自動模擬</span>
+      <select id="simN">
+        <option value="100">100 局</option>
+        <option value="1000" selected>1,000 局</option>
+        <option value="10000">10,000 局</option>
+      </select>
+      <button class="btn sm ghost" id="simStay">永遠堅持</button>
+      <button class="btn sm ghost" id="simSwap">永遠換門</button>
+      <button class="btn sm" id="simBoth">兩種各跑一次</button>
+      <button class="btn sm ghost" id="reset">清空統計</button>
+    </div>
+  </section>
+
+  <h2 class="sect">數據分析</h2>
+  <div class="grid2">
+    <div class="card wide">
+      <h2>勝率收斂圖</h2>
+      <p class="sub">橫軸是已玩局數，縱軸是累積勝率。虛線是理論值。局數少的時候亂跳，多了就會貼近理論線。</p>
+      <div class="chart tall"><canvas id="cRate"></canvas></div>
+    </div>
+    <div class="card">
+      <h2>實際 vs 理論</h2>
+      <p class="sub">長條是你這邊實際跑出來的勝率，紅色橫線是理論值。</p>
+      <div class="chart short"><canvas id="cBar"></canvas></div>
+    </div>
+    <div class="card">
+      <h2>戰績明細</h2>
+      <p class="sub">手動玩和自動模擬的結果會累積在一起。</p>
+      <dl class="stats">
+        <div><dt>堅持原選：局數 / 贏</dt><dd id="dStay">0 / 0</dd></div>
+        <div><dt>換門：局數 / 贏</dt><dd id="dSwap">0 / 0</dd></div>
+        <div><dt>堅持 理論勝率</dt><dd id="tStay">—</dd></div>
+        <div><dt>換門 理論勝率</dt><dd id="tSwap">—</dd></div>
+        <div class="big"><dt>換門比堅持多贏</dt><dd id="dGap">—</dd></div>
+      </dl>
+    </div>
+    <div class="card wide">
+      <h2>為什麼換門比較好？</h2>
+      <div class="explain" id="why"></div>
+    </div>
+  </div>
+
+  <footer class="foot">
+    隨機來源：<code>crypto.getRandomValues</code>（密碼學等級亂數）。車的位置、你的選擇都由它決定。金額與輸贏皆為虛擬，重新整理就歸零。
+  </footer>
+</div>
+
+<script src="../shared/gl.js"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = GL.$;
+  const doorsEl = $('doors'), msg = $('msg');
+  const bStay = $('bStay'), bSwap = $('bSwap'), bAgain = $('bAgain');
+  let N = 3, g = null, busy = false;
+
+  const fresh = () => ({ stay: { g: 0, w: 0, x: [], r: [] }, swap: { g: 0, w: 0, x: [], r: [] } });
+  let S = fresh();
+
+  /* ───── 門 ───── */
+  function build() {
+    doorsEl.className = 'doors n' + N;
+    doorsEl.innerHTML = '';
+    for (let i = 0; i < N; i++) {
+      const d = document.createElement('div');
+      d.className = 'door';
+      d.dataset.i = i;
+      d.innerHTML = '<div class="frame"><span class="prize"></span></div><div class="leaf"><b>' + (i + 1) + '</b><i></i></div><span class="tagl"></span>';
+      doorsEl.appendChild(d);
+    }
+  }
+  const door = i => doorsEl.children[i];
+  function openDoor(i, isCar) {
+    const d = door(i);
+    d.querySelector('.prize').textContent = isCar ? '🚗' : '🐐';
+    d.classList.add('open');
+  }
+
+  function newGame() {
+    g = { car: GL.int(N), pick: null, other: null, phase: 'pick' };
+    build();
+    bStay.disabled = bSwap.disabled = bAgain.disabled = true;
+    msg.innerHTML = '請選一扇門<small>' + (N === 3 ? '車在三扇門裡的一扇，你有 1/3 的機會一次選中。' : '車在 ' + N + ' 扇門裡的一扇，你有 1/' + N + ' 的機會一次選中。') + '</small>';
+  }
+
+  async function choose(i) {
+    if (busy || g.phase !== 'pick') return;
+    busy = true;
+    g.pick = i; g.phase = 'opening';
+    g.other = i === g.car ? pickOther(i) : g.car;      // 主持人只會留下「車」或一扇隨機的羊門
+    door(i).classList.add('picked'); door(i).querySelector('.tagl').textContent = '你的選擇';
+    msg.innerHTML = '你選了 <b>' + (i + 1) + '</b> 號門<small>主持人（他知道車在哪）開始開門…</small>';
+    await GL.sleep(N === 3 ? 600 : 350);
+    const gap = N === 3 ? 0 : N === 10 ? 110 : 14;
+    let last = -1;
+    for (let k = 0; k < N; k++) {
+      if (k === g.pick || k === g.other) continue;
+      openDoor(k, false); door(k).classList.add('host'); last = k;
+      if (gap) await GL.sleep(gap);
+    }
+    if (!gap) await GL.sleep(500);
+    door(g.other).classList.add('other'); door(g.other).querySelector('.tagl').textContent = '剩下這扇';
+    g.phase = 'decide';
+    msg.innerHTML = N === 3
+      ? '主持人打開了 <b>' + (last + 1) + '</b> 號門：是山羊。<small>只剩你選的 ' + (g.pick + 1) + ' 號與 ' + (g.other + 1) + ' 號。要換嗎？</small>'
+      : '主持人打開了其他 <b>' + (N - 2) + '</b> 扇門：全是山羊。<small>只剩你選的 ' + (g.pick + 1) + ' 號與 ' + (g.other + 1) + ' 號。要換嗎？</small>';
+    bStay.disabled = bSwap.disabled = false;
+    busy = false;
+  }
+  function pickOther(p) { let o; do { o = GL.int(N); } while (o === p); return o; }
+
+  async function decide(swap) {
+    if (busy || g.phase !== 'decide') return;
+    busy = true; g.phase = 'reveal';
+    bStay.disabled = bSwap.disabled = true;
+    const final = swap ? g.other : g.pick;
+    const win = final === g.car;
+    msg.innerHTML = '你' + (swap ? '決定<b>換門</b>' : '決定<b>堅持原選</b>') + '，打開 ' + (final + 1) + ' 號門…';
+    await GL.sleep(500);
+    const first = final, second = swap ? g.pick : g.other;
+    openDoor(first, first === g.car);
+    door(first).classList.add('final', win ? 'win' : 'lose');
+    await GL.sleep(700);
+    openDoor(second, second === g.car);
+    record(swap ? 'swap' : 'stay', win);
+    const alt = win ? '輸' : '贏';
+    msg.innerHTML = (win ? '<b style="color:var(--win)">🚗 贏了！</b>' : '<b style="color:var(--lose)">🐐 是山羊…</b>') +
+      '<small>如果你剛才' + (swap ? '堅持原選' : '換門') + '，結果會是<b>' + alt + '</b>。這兩個選項永遠一贏一輸。</small>';
+    g.phase = 'done';
+    bAgain.disabled = false; busy = false;
+  }
+
+  /* ───── 統計 ───── */
+  function record(kind, win) {
+    const s = S[kind];
+    s.g++; if (win) s.w++;
+    s.x.push(s.g); s.r.push(s.w / s.g);
+    refresh();
+  }
+  function simulate(kind, count) {
+    for (let k = 0; k < count; k++) {
+      const car = GL.int(N), pick = GL.int(N);
+      // 主持人開完後，只剩「你選的」與「另一扇」：你選對 → 另一扇是羊；你選錯 → 另一扇就是車
+      record2(kind, kind === 'stay' ? pick === car : pick !== car);
+    }
+    refresh();
+  }
+  function record2(kind, win) { const s = S[kind]; s.g++; if (win) s.w++; s.x.push(s.g); s.r.push(s.w / s.g); }
+
+  const cRate = new GL.Chart($('cRate'), { yFmt: v => GL.pct(v, 0), xFmt: v => GL.num(v), xLabel: '局數', xName: '第 ', yMin: 0, yMax: 1 });
+  const cBar = new GL.Bars($('cBar'), { yFmt: v => GL.pct(v, 0), valueFmt: v => GL.pct(v, 1) });
+
+  function refresh() {
+    const a = S.stay, b = S.swap;
+    $('pAll').textContent = GL.num(a.g + b.g);
+    $('pStay').textContent = a.g ? GL.pct(a.w / a.g) : '—';
+    $('pSwap').textContent = b.g ? GL.pct(b.w / b.g) : '—';
+    $('pStayS').textContent = GL.num(a.w) + ' / ' + GL.num(a.g);
+    $('pSwapS').textContent = GL.num(b.w) + ' / ' + GL.num(b.g);
+    $('dStay').textContent = GL.num(a.g) + ' / ' + GL.num(a.w);
+    $('dSwap').textContent = GL.num(b.g) + ' / ' + GL.num(b.w);
+    const tS = 1 / N, tW = (N - 1) / N;
+    $('tStay').textContent = GL.pct(tS, 2); $('tSwap').textContent = GL.pct(tW, 2);
+    $('dGap').textContent = a.g && b.g ? '+' + ((b.w / b.g - a.w / a.g) * 100).toFixed(1) + ' 個百分點' : '—';
+    $('dGap').className = a.g && b.g ? 'pos' : '';
+    cRate.set([
+      { name: '換門', color: '#3ee58f', x: b.x, y: b.r, w: 2.2 },
+      { name: '堅持原選', color: '#ff5468', x: a.x, y: a.r, w: 2.2 },
+    ], { hLines: [{ y: tW, color: 'rgba(62,229,143,.8)', label: '換門理論 ' + GL.pct(tW, 1) }, { y: tS, color: 'rgba(255,84,104,.85)', label: '堅持理論 ' + GL.pct(tS, 1) }] });
+    cBar.set(['堅持原選', '換門'], [a.g ? a.w / a.g : 0, b.g ? b.w / b.g : 0],
+      { colors: ['#ff5468', '#3ee58f'], colorLo: ['rgba(120,20,36,.6)', 'rgba(10,90,50,.6)'], marks: [tS, tW], markName: '理論值', yMax: 1, sub: ['n = ' + GL.num(a.g), 'n = ' + GL.num(b.g)], showZero: true });
+  }
+
+  function explain() {
+    const p = 1 / N, q = (N - 1) / N;
+    $('why').innerHTML =
+      '<p>你<b>一開始</b>選中車的機率是 <b>1/' + N + '</b>，選錯的機率是 <b>' + (N - 1) + '/' + N + '</b>。</p>' +
+      '<p>關鍵是：主持人<b>知道</b>車在哪，而且<b>一定只會打開有羊的門</b>。所以他開門這個動作，沒有給你「你選的那扇」任何新資訊，它中獎的機率<b>還是 ' + GL.pct(p, N >= 100 ? 0 : 1) + '</b>。</p>' +
+      '<p>剩下的 <b>' + GL.pct(q, N >= 100 ? 0 : 1) + '</b> 機率，原本分散在其他 ' + (N - 1) + ' 扇門，現在主持人把羊都排除了，全部<b>集中到唯一沒被打開的那扇</b>。換門等於賭「我一開始選錯了」，而選錯的機率高達 ' + GL.pct(q, N >= 100 ? 0 : 1) + '。</p>' +
+      (N === 3 ? '<p>覺得還是不直覺？把上面的門數改成 <b>100 扇</b>：你選一扇，主持人把另外 98 扇有羊的門全打開，只留一扇。這時你還覺得「剩兩扇，各 50%」嗎？</p>'
+        : N === 100 ? '<p>換成 100 扇就很明顯了：你隨手選的那一扇只有 1% 的機會，主持人刻意留下的那扇，幾乎就是車。</p>'
+        : '<p>門越多，直覺越容易被說服。試試 100 扇的版本。</p>');
+  }
+
+  /* ───── 事件 ───── */
+  doorsEl.addEventListener('click', e => {
+    const d = e.target.closest('.door'); if (!d || !g) return;
+    const i = +d.dataset.i;
+    if (g.phase === 'pick') choose(i);
+    else if (g.phase === 'decide') { if (i === g.pick) decide(false); else if (i === g.other) decide(true); }
+  });
+  bStay.addEventListener('click', () => decide(false));
+  bSwap.addEventListener('click', () => decide(true));
+  bAgain.addEventListener('click', newGame);
+  $('nSel').addEventListener('change', e => { N = +e.target.value; S = fresh(); busy = false; newGame(); explain(); refresh(); });
+  const runSim = (kinds) => { const n = +$('simN').value; kinds.forEach(k => simulate(k, n)); };
+  $('simStay').addEventListener('click', () => runSim(['stay']));
+  $('simSwap').addEventListener('click', () => runSim(['swap']));
+  $('simBoth').addEventListener('click', () => runSim(['stay', 'swap']));
+  $('reset').addEventListener('click', () => { S = fresh(); refresh(); });
+
+  newGame(); explain(); refresh();
+})();
+</script>
+</body>
+</html>

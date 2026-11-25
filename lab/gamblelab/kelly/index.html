@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="zh-Hant" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>凱利公式 · GambleLab</title>
+<link rel="stylesheet" href="../shared/gl.css">
+<style>
+  .panel { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px 28px; margin-bottom: 14px; padding: 14px 18px; border-radius: 16px; background: rgba(0, 0, 0, .3); border: 1px solid rgba(245, 196, 81, .2); }
+  .panel .opt.rng .top b.big { font-family: var(--serif); font-size: 18px; }
+  .fbig .top b { color: #ffe49a; font-size: 20px; font-family: var(--serif); }
+  .kmark { font-size: 12px; color: #8d9a8f; margin-top: 2px; }
+  .kmark b { color: var(--win); }
+  .stake { margin: 4px auto 0; max-width: 560px; }
+  .vault { position: relative; height: 26px; border-radius: 13px; background: rgba(0, 0, 0, .5); border: 1px solid rgba(245, 196, 81, .3); overflow: hidden; }
+  .vault i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(90deg, #8a5d0c, #ffd35c); transition: width .35s; }
+  .vault .lbl { position: absolute; inset: 0; display: grid; place-items: center; font-size: 12.5px; font-weight: 700; color: #fff; text-shadow: 0 1px 3px #000; letter-spacing: .06em; }
+  .vault.lose i { background: linear-gradient(90deg, #7a1424, #ff5468); }
+  .vlab { display: flex; justify-content: space-between; font-size: 11.5px; color: #8d9a8f; margin: 5px 3px 0; }
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="wrap">
+  <header class="top">
+    <a class="back" href="../">← GambleLab</a>
+    <h1>凱利公式</h1>
+    <p class="tag"><i>♠</i>KELLY CRITERION<i>♥</i></p>
+    <p class="rule">一枚<b>對你有利</b>的硬幣（正面 60%，贏了拿一倍、輸了賠一倍），你想賺錢。問題是：<b>每次該押本金的多少？</b><br>押太少賺得慢，押全部又會一次輸光。有一個最佳比例，超過它還會變成<b>必定破產</b>。</p>
+  </header>
+
+  <section class="felt">
+    <div class="panel">
+      <label class="opt rng"><span class="top"><span>勝率 p</span><b id="pOut">60%</b></span><input type="range" id="pIn" min="45" max="80" step="1" value="60"></label>
+      <label class="opt">賠率（贏一次賺幾倍本金）<select id="bIn"><option value="0.5">1 賠 0.5（贏賺一半）</option><option value="1" selected>1 賠 1（贏賺一倍）</option><option value="2">1 賠 2（贏賺兩倍）</option><option value="3">1 賠 3（贏賺三倍）</option></select></label>
+      <label class="opt rng fbig"><span class="top"><span>你每次下注的比例 f</span><b id="fOut">50%</b></span><input type="range" id="fIn" min="0" max="100" step="1" value="50"><span class="kmark" id="kMark"></span></label>
+      <label class="opt">一輪要下注幾手<select id="rIn"><option value="50">50 手</option><option value="100" selected>100 手</option><option value="200">200 手</option><option value="500">500 手</option></select></label>
+    </div>
+
+    <div class="plates">
+      <div class="plate gold"><span class="k">目前資金</span><b class="v" id="pBank">1,000</b><span class="s" id="pBankS">起始 1,000</span></div>
+      <div class="plate"><span class="k">已下注</span><b class="v" id="pN">0</b><span class="s" id="pNS">/ 100 手</span></div>
+      <div class="plate"><span class="k">贏／輸</span><b class="v" id="pWL">0 / 0</b><span class="s" id="pWLS">&nbsp;</span></div>
+      <div class="plate"><span class="k">資金倍數</span><b class="v" id="pMul">×1.00</b><span class="s">相對起始資金</span></div>
+    </div>
+
+    <div class="stake">
+      <div class="vault" id="vault"><i id="vFill"></i><div class="lbl" id="vLbl">資金</div></div>
+      <div class="vlab"><span>NT$0</span><span id="vMax"></span></div>
+    </div>
+    <div class="msg" id="msg"></div>
+
+    <div class="controls">
+      <button class="btn" id="b1">下注 1 手</button>
+      <button class="btn blue" id="b10">連下 10 手</button>
+      <button class="btn ghost" id="bAll">跑完這一輪</button>
+      <button class="btn ghost" id="bNew">重新開始</button>
+    </div>
+  </section>
+
+  <h2 class="sect">數據分析</h2>
+  <div class="grid2">
+    <div class="card wide">
+      <h2>成長率曲線：下注比例 vs 長期成長</h2>
+      <p class="sub">縱軸是「每下注一手，資金平均成長（取對數）多少」。曲線最高點就是<b style="color:#8cf0bc">凱利比例 f*</b>；曲線掉到 0 以下，代表<b style="color:#ff9aa6">長期資金必定縮水</b>，就算你每一手都占優勢。拖曳上面的 f 滑桿，看白點在曲線上的位置。</p>
+      <div class="chart tall"><canvas id="cG"></canvas></div>
+    </div>
+
+    <div class="card wide">
+      <h2>平行宇宙：同一個賭局，不同的下注比例</h2>
+      <p class="sub">粗線是各策略在 <b id="sNum">400</b> 個平行宇宙裡的<b>中位數資金</b>（縱軸是對數刻度）。淡金色細線是你這個比例的 30 個宇宙。白線是你手動下注的這一條。</p>
+      <div class="chart tall"><canvas id="cP"></canvas></div>
+    </div>
+
+    <div class="card">
+      <h2>最終資金分布</h2>
+      <p class="sub">用你的下注比例 f 模擬 3,000 輪，一輪結束時的資金落在哪（對數刻度）。</p>
+      <div class="chart"><canvas id="cH"></canvas></div>
+    </div>
+    <div class="card">
+      <h2>這組參數的數字</h2>
+      <p class="sub" id="kName"></p>
+      <dl class="stats" id="kpi"></dl>
+      <p class="note big" id="insight"></p>
+    </div>
+
+    <div class="card wide">
+      <h2>公式與為什麼</h2>
+      <div class="explain">
+        <p><b>凱利公式：f* = (b·p − q) / b</b>，p 是勝率，q = 1 − p，b 是贏一次賺幾倍。勝率 60%、1 賠 1 時，f* = (0.6 − 0.4)/1 = <b>20%</b>。</p>
+        <p>它最大化的不是「期望金額」，而是「<b>資金成長率的對數</b>」，也就是長期複利。每一手贏了乘 (1 + b·f)、輸了乘 (1 − f)，長期成長率 g(f) = p·ln(1 + b·f) + q·ln(1 − f)。</p>
+        <p>如果只看<b>期望金額</b>，答案永遠是「全押」：每手期望值最大。但全押只要輸一次就歸零，所以多數宇宙的結局是破產，只有極少數宇宙變得天文數字富有，<b>平均數</b>被這些少數撐得很高，<b>中位數</b>卻是 0。這跟聖彼得堡悖論是同一個故事：不能只看期望值。</p>
+        <p>實務上很多人用「<b>半凱利</b>」：只押 f*/2。成長率只少一點點（約損失四分之一），但波動與大幅回檔小很多，對估計不準的勝率也更有容錯。因為如果你高估了自己的勝率，真正的最佳比例比你以為的小。</p>
+      </div>
+    </div>
+  </div>
+
+  <footer class="foot">
+    隨機來源：<code>crypto.getRandomValues</code>（密碼學等級亂數）。金額皆為虛擬，不會儲存任何資料，重新整理就歸零。
+  </footer>
+</div>
+
+<script src="../shared/gl.js"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = GL.$;
+  const BANK0 = 1000;
+  const money = v => v >= 1e9 ? (v / 1e9).toFixed(v >= 1e10 ? 0 : 1) + 'B' : v >= 1e6 ? (v / 1e6).toFixed(v >= 1e7 ? 0 : 1) + 'M' : v >= 1e3 ? (v / 1e3).toFixed(v >= 1e4 ? 0 : 1).replace('.0', '') + 'k' : v >= 10 ? String(Math.round(v)) : String(+v.toFixed(2));
+
+  const par = () => ({ p: +$('pIn').value / 100, b: +$('bIn').value, f: +$('fIn').value / 100, R: +$('rIn').value });
+  const kellyF = (p, b) => Math.max(0, (b * p - (1 - p)) / b);
+  const g = (f, p, b) => f >= 1 ? -Infinity : p * Math.log(1 + b * f) + (1 - p) * Math.log(1 - f);
+
+  /* ───── 模擬：S 條路徑、R 手，每手下注 bank·f ───── */
+  function simPaths(f, S, R, p, b) {
+    const out = new Array(S);
+    for (let s = 0; s < S; s++) {
+      const a = new Float64Array(R + 1); a[0] = BANK0;
+      let x = BANK0;
+      for (let t = 1; t <= R; t++) {
+        if (x > 0) { const st = x * f; x += GL.rand() < p ? b * st : -st; if (x < 1e-9) x = 0; }
+        a[t] = x;
+      }
+      out[s] = a;
+    }
+    return out;
+  }
+  function medianPath(paths, R) {
+    const S = paths.length, tmp = new Float64Array(S), out = new Array(R + 1);
+    for (let t = 0; t <= R; t++) {
+      for (let s = 0; s < S; s++) tmp[s] = paths[s][t];
+      tmp.sort();
+      out[t] = S % 2 ? tmp[S >> 1] : (tmp[S / 2 - 1] + tmp[S / 2]) / 2;
+    }
+    return out;
+  }
+
+  /* ───── 手動遊玩 ───── */
+  let me = null, busy = false;
+  function newRun() {
+    const q = par();
+    me = { bank: BANK0, hist: [BANK0], n: 0, w: 0, l: 0, R: q.R };
+    $('msg').innerHTML = '準備好了<small>每手押目前資金的 <b>' + Math.round(q.f * 100) + '%</b>，贏了賺 ' + q.b + ' 倍、輸了賠掉押的錢。</small>';
+    renderMe(); drawProc();
+  }
+  function bet() {
+    const q = par();
+    if (me.n >= me.R || me.bank < 1) return null;
+    const stake = me.bank * q.f, win = GL.rand() < q.p;
+    me.bank += win ? q.b * stake : -stake;
+    if (me.bank < 1e-9) me.bank = 0;
+    me.n++; win ? me.w++ : me.l++; me.hist.push(me.bank);
+    return { win, stake };
+  }
+  function renderMe() {
+    const q = par();
+    $('pBank').textContent = GL.num(me.bank);
+    $('pBank').className = 'v ' + (me.bank > BANK0 ? 'pos' : me.bank < BANK0 ? 'neg' : '');
+    $('pN').textContent = me.n; $('pNS').textContent = '/ ' + me.R + ' 手';
+    $('pWL').textContent = me.w + ' / ' + me.l; $('pWLS').textContent = me.n ? '勝率 ' + GL.pct(me.w / me.n, 0) : ' ';
+    const mul = me.bank / BANK0;
+    $('pMul').textContent = '×' + (mul >= 100 ? GL.num(mul) : mul.toFixed(2));
+    const mx = Math.max(BANK0 * 4, ...me.hist);
+    $('vFill').style.width = Math.min(100, me.bank / mx * 100) + '%';
+    $('vault').classList.toggle('lose', me.bank < BANK0);
+    $('vLbl').textContent = 'NT$' + GL.num(me.bank);
+    $('vMax').textContent = 'NT$' + GL.num(mx);
+  }
+  function doBets(k) {
+    if (busy) return;
+    if (me.n >= me.R || me.bank < 1) { newRun(); }
+    let last = null, c = 0;
+    for (let i = 0; i < k; i++) { const r = bet(); if (!r) break; last = r; c++; }
+    renderMe(); drawProc();
+    if (!last) return;
+    const q = par();
+    if (me.bank < 1) $('msg').innerHTML = '<b style="color:var(--lose)">💀 破產了</b><small>資金不到 NT$1。' + (q.f >= 1 ? '全押只要輸一次就歸零。' : '下注比例太高，連輸幾次就被拖垮。') + '</small>';
+    else if (me.n >= me.R) {
+      const mul = me.bank / BANK0;
+      $('msg').innerHTML = '這一輪下完了<small>' + me.R + ' 手，資金 <b>' + GL.num(BANK0) + ' → ' + GL.num(me.bank) + '</b>（' + (mul >= 1 ? '<span class="pos">×' : '<span class="neg">×') + mul.toFixed(2) + '</span>）。換個比例再下一輪，或看下面的平行宇宙。</small>';
+    } else if (c === 1) $('msg').innerHTML = '押 <b>' + GL.num(last.stake) + '</b>：' + (last.win ? '<b style="color:var(--win)">贏了 +' + GL.num(q.b * last.stake) + '</b>' : '<b style="color:var(--lose)">輸了 −' + GL.num(last.stake) + '</b>') + '<small>資金 ' + GL.num(me.bank) + '</small>';
+    else $('msg').innerHTML = '連下了 <b>' + c + '</b> 手<small>資金 ' + GL.num(me.bank) + '（第 ' + me.n + ' / ' + me.R + ' 手）</small>';
+  }
+
+  /* ───── 圖表 ───── */
+  const cG = new GL.Chart($('cG'), { xFmt: v => GL.pct(v, 0), yFmt: v => (v * 100).toFixed(1) + '%', xLabel: '每次下注佔資金的比例 f', yLabel: '每手長期成長率', padL: 62, xName: 'f = ' });
+  const cP = new GL.Chart($('cP'), { log: true, logFloor: 1, xFmt: v => String(Math.round(v)), yFmt: money, xLabel: '第幾手', yLabel: '資金（對數刻度）', xName: '第 ', padL: 58 });
+  const cH = new GL.Bars($('cH'), { yFmt: v => GL.pct(v, 0), valueFmt: v => v >= 0.1 ? GL.pct(v, 0) : GL.pct(v, 1), padB: 36 });
+
+  let timer = null;
+  function schedule() { clearTimeout(timer); timer = setTimeout(draw, 120); }
+  function draw() { drawG(); drawP(); }
+  function drawProc() { drawP(true); }
+
+  function drawG() {
+    const { p, b, f } = par(), fk = kellyF(p, b);
+    const gk = g(fk, p, b);
+    const xs = []; for (let i = 0; i <= 99; i++) xs.push(i / 100);
+    let f0 = null;
+    if (fk > 0) { let lo = fk, hi = 0.9999; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (g(m, p, b) > 0) lo = m; else hi = m; } f0 = (lo + hi) / 2; xs.push(f0); xs.sort((a, c) => a - c); }
+    const posY = [], negY = [];
+    const negFrom = f0 == null ? 1e-9 : f0 - 1e-12;     // 紅線只畫「歸零點之後」，避免在 f=0～f0 之間貼著 0 多畫一段
+    for (const x of xs) { const y = g(x, p, b); posY.push(y >= -1e-12 ? y : null); negY.push(x >= negFrom && y <= 1e-12 ? y : null); }
+    const gmax = Math.max(gk, 0.004);
+    const vl = [];
+    if (fk > 0) { vl.push({ x: fk, color: 'rgba(62,229,143,.85)', label: '凱利 f* = ' + GL.pct(fk, 1), row: 0 }); if (f0) vl.push({ x: f0, color: 'rgba(255,84,104,.85)', label: '成長率歸零 ' + GL.pct(f0, 0), row: 1 }); }
+    const pts = [{ x: f, y: g(f, p, b) < -gmax * 1.3 ? -gmax * 1.3 : g(f, p, b), color: '#fff', label: '你的 f', r: 6 }];
+    if (fk > 0) pts.push({ x: fk, y: gk, color: '#3ee58f', r: 5 });
+    cG.set([
+      { name: '成長（賺）', color: '#ffd35c', x: xs, y: posY, w: 3, fill: true },
+      { name: '縮水（長期必輸）', color: '#ff5468', x: xs, y: negY, w: 3 },
+    ], { yMin: -gmax * 1.3, yMax: gmax * 1.25, xMin: 0, xMax: 1, hLines: [{ y: 0, color: 'rgba(255,255,255,.45)', dash: [] }], vLines: vl, points: pts, noLegend: true });
+  }
+
+  function drawP(onlyMine) {
+    const { p, b, f, R } = par(), fk = kellyF(p, b);
+    if (!onlyMine || !drawP.cache || drawP.key !== [p, b, f, R].join()) {
+      const S = 400;
+      const list = [
+        { name: '你的比例 ' + GL.pct(f, 0), f, color: '#ffe49a', w: 3.2 },
+        { name: '凱利 ' + GL.pct(fk, 0), f: fk, color: '#3ee58f', w: 2.4 },
+        { name: '半凱利 ' + GL.pct(fk / 2, 0), f: fk / 2, color: '#6fb4ff', w: 2.4 },
+        { name: '全押 100%', f: 1, color: '#ff5468', w: 2.4 },
+      ];
+      const meds = list.map(l => ({ ...l, y: medianPath(simPaths(l.f, S, R, p, b), R) }));
+      const own = simPaths(f, 30, R, p, b).map(a => ({ y: a, color: 'rgba(255,228,154,.22)', w: 1, hover: false }));
+      drawP.cache = { meds, own }; drawP.key = [p, b, f, R].join();
+      drawFinal(p, b, f, R, fk);
+    }
+    const { meds, own } = drawP.cache;
+    const series = [...own, ...meds];
+    if (me && me.hist.length > 1) series.push({ name: '你實際下的', y: me.hist, color: '#ffffff', w: 2.4, dash: [6, 4] });
+    cP.set(series, { xMin: 0, xMax: R, yMin: 1, legend: [...meds.map(m => ({ name: m.name, color: m.color })), ...(me && me.hist.length > 1 ? [{ name: '你實際下的', color: '#fff', dash: [6, 4] }] : [])], hLines: [{ y: BANK0, color: 'rgba(255,255,255,.3)', dash: [3, 5], label: '起始 1,000' }] });
+  }
+
+  function drawFinal(p, b, f, R, fk) {
+    const N = 3000, fin = new Float64Array(N);
+    for (let s = 0; s < N; s++) {
+      let x = BANK0;
+      for (let t = 0; t < R && x > 0; t++) { const st = x * f; x += GL.rand() < p ? b * st : -st; }
+      fin[s] = x < 1e-9 ? 0 : x;
+    }
+    let sum = 0, below = 0, ruin = 0;
+    for (const v of fin) { sum += v; if (v < BANK0) below++; if (v < 1) ruin++; }
+    const mean = sum / N, med = GL.median(fin);
+    // 對數直方圖
+    const lg = Array.from(fin, v => Math.log10(Math.max(v, 1)));
+    let lmax = 0; for (const v of lg) if (v > lmax) lmax = v;
+    const w = 0.5, nb = Math.max(2, Math.min(16, Math.ceil(lmax / w + 1e-9)));
+    const cnt = new Array(nb).fill(0);
+    for (const v of lg) cnt[Math.min(nb - 1, Math.floor(v / w))]++;
+    const labels = cnt.map((_, i) => i === 0 ? '<3' : money(Math.pow(10, i * w)));
+    cH.set(labels, cnt.map(c => c / N), {
+      colors: cnt.map((_, i) => Math.pow(10, (i + 0.5) * w) >= BANK0 ? '#3ee58f' : '#ff5468'),
+      colorLo: cnt.map((_, i) => Math.pow(10, (i + 0.5) * w) >= BANK0 ? 'rgba(10,90,50,.6)' : 'rgba(120,20,36,.6)'),
+    });
+    // 數字卡
+    const gf = g(f, p, b), ev = f * (b * p - (1 - p));
+    $('kName').textContent = '勝率 ' + GL.pct(p, 0) + '，賠率 1 賠 ' + b + '，每次押 ' + GL.pct(f, 0) + '，共 ' + R + ' 手。';
+    $('kpi').innerHTML =
+      '<div><dt>凱利比例 f*</dt><dd>' + (fk > 0 ? '<b style="color:var(--win)">' + GL.pct(fk, 1) + '</b>' : '沒有優勢') + '</dd></div>' +
+      '<div><dt>每手期望報酬（算術）</dt><dd class="' + GL.cls(ev) + '">' + (ev >= 0 ? '+' : '−') + Math.abs(ev * 100).toFixed(1) + '%</dd></div>' +
+      '<div><dt>每手長期成長率（幾何）</dt><dd class="' + GL.cls(gf) + '">' + (isFinite(gf) ? (gf >= 0 ? '+' : '−') + Math.abs(gf * 100).toFixed(2) + '%' : '−∞') + '</dd></div>' +
+      '<div><dt>資金翻倍要幾手</dt><dd>' + (gf > 0 ? '約 ' + Math.ceil(Math.LN2 / gf) + ' 手' : '永遠不會') + '</dd></div>' +
+      '<div><dt>模擬：賠錢的機率</dt><dd class="' + (below / N > 0.5 ? 'neg' : '') + '">' + GL.pct(below / N, 1) + '</dd></div>' +
+      '<div><dt>模擬：破產（&lt; 1 元）</dt><dd class="' + (ruin ? 'neg' : '') + '">' + GL.pct(ruin / N, 1) + '</dd></div>' +
+      '<div><dt>模擬：中位數資金</dt><dd>' + money(med) + '</dd></div>' +
+      '<div class="big"><dt>模擬：平均數資金</dt><dd class="' + GL.cls(mean - BANK0) + '">' + money(mean) + '</dd></div>';
+    let ins;
+    if (fk <= 0) ins = '這個賭局<b>沒有優勢</b>（期望報酬 ≤ 0）。凱利公式的答案是：<b>一毛都不要押</b>。無論用什麼下注法，都不能把負期望變成正的。';
+    else if (f > (f0v(p, b, fk) || 1)) ins = '你押 <b>' + GL.pct(f, 0) + '</b>，已經<b>超過成長率歸零點</b>：就算每手都占優勢，長期資金仍會縮水。算術期望看起來是賺的（平均數 ' + money(mean) + '），但中位數只剩 <b>' + money(med) + '</b>。';
+    else if (f > fk * 1.01) ins = '你押 <b>' + GL.pct(f, 0) + '</b>，高於凱利比例 ' + GL.pct(fk, 1) + '。<b>成長率比最佳點低、風險卻更高</b>，是最不划算的區間。';
+    else if (f < fk * 0.99) ins = '你押 <b>' + GL.pct(f, 0) + '</b>，低於凱利比例 ' + GL.pct(fk, 1) + '。比較穩，但成長較慢。<b>半凱利</b>常被當作實務上的折衷。';
+    else ins = '你正好押在<b>凱利比例</b>上：長期成長率最高。不過波動依然不小，你可以看看賠錢的機率。';
+    $('insight').innerHTML = ins;
+  }
+  const f0v = (p, b, fk) => { if (!(fk > 0)) return null; let lo = fk, hi = 0.9999; for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; if (g(m, p, b) > 0) lo = m; else hi = m; } return lo; };
+
+  /* ───── 事件 ───── */
+  function onParam() {
+    const q = par(), fk = kellyF(q.p, q.b);
+    $('pOut').textContent = Math.round(q.p * 100) + '%';
+    $('fOut').textContent = Math.round(q.f * 100) + '%';
+    $('sNum').textContent = '400';
+    $('kMark').innerHTML = fk > 0 ? '凱利比例 f* = <b>' + GL.pct(fk, 1) + '</b>' + (Math.abs(q.f - fk) < 0.005 ? '（你正好在最佳點）' : '') : '這個賭局沒有優勢，<b style="color:var(--lose)">不該下注</b>';
+    $('pNS').textContent = '/ ' + q.R + ' 手';
+    schedule();
+  }
+  ['pIn', 'bIn', 'fIn', 'rIn'].forEach(id => $(id).addEventListener('input', onParam));
+  ['pIn', 'bIn', 'rIn'].forEach(id => $(id).addEventListener('change', () => { newRun(); }));
+  $('b1').addEventListener('click', () => doBets(1));
+  $('b10').addEventListener('click', () => doBets(10));
+  $('bAll').addEventListener('click', () => { if (me.n >= me.R || me.bank < 1) newRun(); doBets(me.R - me.n); });
+  $('bNew').addEventListener('click', newRun);
+  $('fIn').addEventListener('change', () => { /* 保留目前這輪，只更新後續下注比例 */ });
+
+  onParam(); newRun(); draw();
+})();
+</script>
+</body>
+</html>

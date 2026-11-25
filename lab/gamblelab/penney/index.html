@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="zh-Hant" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>潘尼硬幣對決 · GambleLab</title>
+<link rel="stylesheet" href="../shared/gl.css">
+<style>
+  .arena { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 18px 34px; margin: 6px 0 6px; }
+  .pick { text-align: center; }
+  .pick .who { font-size: 12.5px; letter-spacing: .22em; color: #bfae7f; margin-bottom: 8px; }
+  .pick.you .who { color: var(--gold-hi); }
+  .pick.cpu .who { color: #9cc9f5; }
+  .slots { display: flex; gap: 10px; justify-content: center; padding: 12px 16px; border-radius: 16px; background: rgba(0, 0, 0, .35); border: 1px solid rgba(245, 196, 81, .25); }
+  .pick.cpu .slots { border-color: rgba(111, 180, 255, .35); }
+  .slot { border: 0; background: transparent; padding: 0; cursor: pointer; border-radius: 50%; transition: transform .12s; }
+  .slot .cc { width: 58px; height: 58px; font-size: 26px; }
+  .slot:hover:not(:disabled) { transform: translateY(-3px) scale(1.06); }
+  .slot:disabled { cursor: default; }
+  .slot:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 3px; }
+  .pick .hint { margin-top: 7px; font-size: 12px; color: #8d9a8f; min-height: 1.4em; }
+  .vs { font-family: var(--serif); font-size: 26px; font-weight: 900; color: #c8334a; letter-spacing: .1em; text-shadow: 0 0 18px rgba(200, 51, 74, .5); }
+
+  .ribbon { min-height: 62px; margin: 12px auto 0; padding: 10px 12px; max-width: 820px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; border-radius: 14px; background: rgba(0, 0, 0, .3); border: 1px dashed rgba(245, 196, 81, .22); }
+  .ribbon .empty { color: #6f8174; font-size: 13px; }
+  .ribbon .cc { width: 30px; height: 30px; font-size: 14px; }
+  .ribbon .cc.hit-you { outline: 3px solid var(--gold-hi); outline-offset: 2px; box-shadow: 0 0 16px rgba(255, 228, 154, .9); }
+  .ribbon .cc.hit-cpu { outline: 3px solid var(--blue); outline-offset: 2px; box-shadow: 0 0 16px rgba(111, 180, 255, .9); }
+  .ribbon .more { color: #7f9484; font-size: 13px; padding: 0 4px; }
+
+  /* 勝率矩陣 */
+  .mx { width: 100%; border-collapse: separate; border-spacing: 3px; table-layout: fixed; font-variant-numeric: tabular-nums; }
+  .mx th { font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; font-weight: 700; color: #c9b97f; padding: 5px 0; }
+  .mx th.rh { text-align: right; padding-right: 8px; width: 58px; }
+  .mx td { text-align: center; padding: 9px 0; border-radius: 7px; font-size: 13px; font-weight: 700; color: #f4efe0; cursor: pointer; position: relative; background: rgba(255, 255, 255, .03); transition: transform .1s; }
+  .mx td:hover { transform: scale(1.1); z-index: 3; }
+  .mx td.diag { cursor: default; color: #5f594a; font-weight: 400; }
+  .mx td.diag:hover { transform: none; }
+  .mx td.best { box-shadow: 0 0 0 2px rgba(255, 255, 255, .55) inset; }
+  .mx td.cur { box-shadow: 0 0 0 3px var(--gold-hi), 0 0 16px rgba(255, 228, 154, .7); z-index: 2; }
+  .mx .corner { font-size: 11px; color: #7d7762; font-weight: 400; text-align: right; padding-right: 8px; }
+  .mxleg { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; font-size: 12px; color: #a39c86; align-items: center; }
+  .mxleg .sw { display: inline-block; width: 14px; height: 14px; border-radius: 4px; margin-right: 6px; vertical-align: -2px; }
+  .mxleg .bx { box-shadow: 0 0 0 2px rgba(255, 255, 255, .6) inset; background: transparent; }
+
+  /* 剋制鏈 */
+  .chain { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 6px; margin: 4px 0 12px; }
+  .chain .node { display: inline-flex; gap: 3px; padding: 6px 8px; border-radius: 10px; background: rgba(0, 0, 0, .35); border: 1px solid rgba(245, 196, 81, .22); }
+  .chain .node .cc { width: 24px; height: 24px; font-size: 12px; }
+  .chain .node.start { border-color: var(--gold); box-shadow: 0 0 14px rgba(245, 196, 81, .35); }
+  .chain .node.loop { border-color: var(--blue); }
+  .chain .arr { display: inline-flex; flex-direction: column; align-items: center; font-size: 11.5px; color: var(--win); line-height: 1.1; padding: 0 2px; font-variant-numeric: tabular-nums; }
+  .chain .arr b { font-size: 16px; font-weight: 400; color: #9fb0a4; }
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="wrap">
+  <header class="top">
+    <a class="back" href="../">← GambleLab</a>
+    <h1>潘尼硬幣對決</h1>
+    <p class="tag"><i>♦</i>PENNEY'S GAME<i>♥</i></p>
+    <p class="rule">雙方各選一組<b>三個連續的正反</b>（H＝正面、T＝反面），然後一直丟硬幣，<b>誰的序列先出現誰贏</b>。<br>看起來八組序列出現機會都一樣，但<b>後選的人永遠有辦法贏</b>。你來試試能不能贏過電腦。</p>
+  </header>
+
+  <section class="felt">
+    <div class="opts">
+      <label class="opt">對戰模式
+        <select id="mode">
+          <option value="first">我先選（電腦後選，會挑最強對策）</option>
+          <option value="second">電腦先隨機選，我後選</option>
+          <option value="free">自由指定雙方（從矩陣點選也會切到這裡）</option>
+        </select>
+      </label>
+      <label class="opt">丟硬幣速度
+        <select id="speed">
+          <option value="420">慢（看每一次）</option>
+          <option value="150" selected>中</option>
+          <option value="45">快</option>
+          <option value="0">瞬間（直接出結果）</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="arena">
+      <div class="pick you"><div class="who">你的序列</div><div class="slots" id="slotsP"></div><div class="hint" id="hintP">點硬幣可以切換正反</div></div>
+      <div class="vs">VS</div>
+      <div class="pick cpu"><div class="who">電腦的序列</div><div class="slots" id="slotsC"></div><div class="hint" id="hintC"></div></div>
+    </div>
+
+    <div class="plates">
+      <div class="plate gold"><span class="k">理論：你贏的機率</span><b class="v" id="pTheory">—</b><span class="s" id="pTheoryS">&nbsp;</span></div>
+      <div class="plate"><span class="k">實測：你贏的機率</span><b class="v" id="pObs">—</b><span class="s" id="pObsS">0 / 0 局</span></div>
+      <div class="plate"><span class="k">平均幾次丟完</span><b class="v" id="pLen">—</b><span class="s" id="pLenS">&nbsp;</span></div>
+    </div>
+
+    <div class="msg" id="msg"></div>
+    <div class="ribbon" id="ribbon"></div>
+
+    <div class="controls">
+      <button class="btn" id="go">開始對決</button>
+      <button class="btn ghost" id="reroll" style="display:none">電腦重新選</button>
+    </div>
+
+    <div class="tools">
+      <span class="lbl">自動模擬（用目前這組序列）</span>
+      <select id="simN">
+        <option value="100">100 場</option>
+        <option value="1000" selected>1,000 場</option>
+        <option value="10000">10,000 場</option>
+        <option value="50000">50,000 場</option>
+      </select>
+      <button class="btn sm" id="sim">開始模擬</button>
+      <button class="btn sm ghost" id="reset">清空統計</button>
+    </div>
+  </section>
+
+  <h2 class="sect">數據分析</h2>
+  <div class="grid2">
+    <div class="card wide">
+      <h2>8 × 8 勝率矩陣</h2>
+      <p class="sub">每一格是「<b style="color:#e9e1cf">左邊（你）</b>的序列，打贏<b style="color:#e9e1cf">上方（電腦）</b>的序列」的理論機率（由馬可夫鏈精確算出）。綠色＝你佔優，紅色＝你吃虧。點任一格可以直接套用那一對。</p>
+      <table class="mx" id="mx"></table>
+      <div class="mxleg">
+        <span><i class="sw" style="background:rgba(62,229,143,.6)"></i>你贏面大</span>
+        <span><i class="sw" style="background:rgba(255,84,104,.6)"></i>你贏面小</span>
+        <span><i class="sw bx"></i>該列的最強對策（電腦會挑的）</span>
+        <span><i class="sw" style="box-shadow:0 0 0 3px #ffe49a"></i>目前這一對</span>
+      </div>
+      <p class="note">看每一列：<b>沒有任何一列全是綠色</b>。不管你選哪一組，電腦都找得到一組勝率超過 50% 的對策，最慘的 HHH 與 TTT 被剋到只剩 1/8。</p>
+    </div>
+
+    <div class="card">
+      <h2>勝率收斂圖</h2>
+      <p class="sub">你這一組序列的累積勝率，虛線是理論值。換序列會自動清空重算。</p>
+      <div class="chart"><canvas id="cRate"></canvas></div>
+    </div>
+    <div class="card">
+      <h2>一場要丟幾次？</h2>
+      <p class="sub">長條是實測，紅線是理論。最快 3 次就分勝負，之後機率逐次遞減。</p>
+      <div class="chart"><canvas id="cLen"></canvas></div>
+    </div>
+
+    <div class="card">
+      <h2>剋制鏈：誰剋誰</h2>
+      <p class="sub">從你的序列出發，每一步都換成「它的最強對策」。</p>
+      <div class="chain" id="chain"></div>
+      <div class="explain" id="chainTxt"></div>
+    </div>
+    <div class="card">
+      <h2>電腦的祕訣（你也學得會）</h2>
+      <div class="explain">
+        <p>對手選 <b>a b c</b> 三個字，你就選：<b>(b 的相反) a b</b>。</p>
+        <p>例：對手選 HHH，你選 <b>THH</b>（把第二個 H 反過來放最前面，再接對手的前兩個）。</p>
+        <p>原因：要讓對手的序列出現，必須先湊齊它的前兩個字；而你的序列剛好會在對手「差一步」之前搶先成形，對手的第一個字還沒落地，你就先到了。</p>
+        <p>這種「A 贏 B、B 贏 C、C 又贏 A」的循環叫<b>非遞移性</b>，剪刀石頭布也是。這是為什麼<b>後手永遠有利</b>。</p>
+      </div>
+    </div>
+  </div>
+
+  <footer class="foot">
+    隨機來源：<code>crypto.getRandomValues</code>（密碼學等級亂數）。矩陣的理論值由程式用馬可夫鏈精確計算，不是實測。純虛擬對戰，重新整理就歸零。
+  </footer>
+</div>
+
+<script src="../shared/gl.js"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = GL.$;
+  const SEQS = ['HHH', 'HHT', 'HTH', 'HTT', 'THH', 'THT', 'TTH', 'TTT'];
+  const best = a => (a[1] === 'H' ? 'T' : 'H') + a[0] + a[1];
+  const code = s => [...s].reduce((a, c) => (a << 1) | (c === 'H' ? 1 : 0), 0);
+
+  /* ───── 理論：用馬可夫鏈（狀態＝最近兩次結果）算 A 先於 B 出現的機率、丟幾次結束的分布 ───── */
+  const cache = {};
+  function theory(A, B) {
+    const key = A + B;
+    if (cache[key]) return cache[key];
+    let dist = { '': 1 }, pa = 0, pb = 0, exp = 0;
+    const pmf = new Float64Array(80);
+    for (let step = 0; step < 2500; step++) {
+      let rem = 0; for (const k in dist) rem += dist[k];
+      if (rem < 1e-14) break;
+      exp += rem;
+      const nd = {};
+      for (const s in dist) {
+        const p = dist[s] * 0.5;
+        for (const c of 'HT') {
+          const t = s + c;
+          if (t.length >= 3) {
+            const last = t.slice(-3);
+            if (last === A) { pa += p; if (step + 1 < 80) pmf[step + 1] += p; continue; }
+            if (last === B) { pb += p; if (step + 1 < 80) pmf[step + 1] += p; continue; }
+          }
+          const ns = t.length > 2 ? t.slice(-2) : t;
+          nd[ns] = (nd[ns] || 0) + p;
+        }
+      }
+      dist = nd;
+    }
+    return (cache[key] = { a: pa / (pa + pb), exp, pmf });
+  }
+
+  /* ───── 狀態 ───── */
+  let P = 'HHT', C = best('HHT');
+  let mode = 'first';
+  let running = false;
+  const fresh = () => ({ g: 0, you: 0, cpu: 0, x: [], r: [], lens: new Array(20).fill(0), total: 0 });
+  let S = fresh();
+  const mkChip = (l, extra) => { const e = document.createElement('span'); e.className = 'cc ' + (l === 'H' ? 'h' : 't') + (extra ? ' ' + extra : ''); e.textContent = l; return e; };
+
+  /* ───── 序列選擇器 ───── */
+  function renderSlots(el, seq, editable, onChange) {
+    el.innerHTML = '';
+    [...seq].forEach((l, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'slot'; b.disabled = !editable || running;
+      b.setAttribute('aria-label', '第 ' + (i + 1) + ' 個：' + (l === 'H' ? '正面' : '反面') + '，點擊切換');
+      b.appendChild(mkChip(l));
+      b.addEventListener('click', () => {
+        const a = [...seq]; a[i] = a[i] === 'H' ? 'T' : 'H';
+        onChange(a.join(''));
+      });
+      el.appendChild(b);
+    });
+  }
+
+  function applyPair() {
+    if (mode === 'first') C = best(P);
+    renderSlots($('slotsP'), P, true, s => { P = s; pairChanged(); });
+    renderSlots($('slotsC'), C, mode === 'free', s => { C = s; pairChanged(); });
+    $('hintP').textContent = P === C ? '⚠ 不能跟電腦選一樣的' : '點硬幣可以切換正反';
+    $('hintC').textContent = mode === 'first' ? '電腦的對策：' + best(P) + '（對手的第 2 個字反過來 + 前兩個字）' : mode === 'second' ? '電腦先隨機選好了' : '也可以自己改';
+    $('reroll').style.display = mode === 'second' ? '' : 'none';
+    $('go').disabled = running || P === C;
+  }
+  function pairChanged() {
+    S = fresh(); applyPair(); refresh();
+    $('msg').innerHTML = P === C ? '兩邊序列一樣，換一組吧' : '準備好了！按「開始對決」<small>電腦選的是 <b>' + C + '</b>，你選的是 <b>' + P + '</b></small>';
+    $('ribbon').innerHTML = '<span class="empty">這裡會顯示一枚一枚丟出來的硬幣</span>';
+  }
+
+  /* ───── 對決 ───── */
+  async function duel() {
+    if (running || P === C) return;
+    running = true; applyPair(); $('go').disabled = true; $('sim').disabled = true;
+    const speed = +$('speed').value, rb = $('ribbon');
+    rb.innerHTML = '';
+    $('msg').innerHTML = '丟硬幣中…<small>你：<b>' + P + '</b>　電腦：<b>' + C + '</b></small>';
+    let flips = '', winner = null;
+    while (!winner) {
+      flips += GL.chance(0.5) ? 'H' : 'T';
+      if (flips.length >= 3) { const last = flips.slice(-3); if (last === P) winner = 'you'; else if (last === C) winner = 'cpu'; }
+      if (speed > 0) {
+        rb.appendChild(mkChip(flips[flips.length - 1], 'pop'));
+        if (rb.children.length > 56) rb.removeChild(rb.firstChild);
+        await GL.sleep(speed);
+      }
+    }
+    if (speed === 0) { rb.innerHTML = ''; [...flips.slice(-56)].forEach(l => rb.appendChild(mkChip(l))); }
+    const kids = rb.children;
+    for (let k = 1; k <= 3; k++) kids[kids.length - k].classList.add(winner === 'you' ? 'hit-you' : 'hit-cpu');
+    if (flips.length > 56) { const m = document.createElement('span'); m.className = 'more'; m.textContent = '…前面還有 ' + (flips.length - 56) + ' 次'; rb.insertBefore(m, rb.firstChild); }
+    record(winner, flips.length);
+    $('msg').innerHTML = (winner === 'you' ? '<b style="color:var(--win)">你贏了！</b>' : '<b style="color:var(--lose)">電腦贏了</b>') +
+      '<small>丟了 <b>' + flips.length + '</b> 次，結尾的 <b>' + flips.slice(-3) + '</b> 先湊齊。' + (winner === 'cpu' && mode === 'first' ? '這就是後手的優勢。' : '') + '</small>';
+    running = false; $('sim').disabled = false; applyPair(); refresh();
+  }
+
+  function record(winner, len) {
+    S.g++; if (winner === 'you') S.you++; else S.cpu++;
+    S.x.push(S.g); S.r.push(S.you / S.g);
+    S.lens[Math.min(len, 22) - 3]++; S.total += len;
+  }
+  function simulate(n) {
+    const cp = code(P), cc = code(C);
+    for (let k = 0; k < n; k++) {
+      let c = 0, len = 0, w = 0;
+      while (!w) {
+        c = ((c << 1) | (GL.rand() < 0.5 ? 1 : 0)) & 7; len++;
+        if (len >= 3) { if (c === cp) w = 1; else if (c === cc) w = 2; }
+      }
+      record(w === 1 ? 'you' : 'cpu', len);
+    }
+  }
+
+  /* ───── 畫面 ───── */
+  const cRate = new GL.Chart($('cRate'), { yFmt: v => GL.pct(v, 0), xFmt: v => GL.num(v), xLabel: '場數', xName: '第 ', yMin: 0, yMax: 1 });
+  const cLen = new GL.Bars($('cLen'), { yFmt: v => GL.pct(v, 0), valueFmt: v => (v >= 0.1 ? GL.pct(v, 0) : GL.pct(v, 1)) });
+
+  function refresh() {
+    const th = P === C ? null : theory(P, C);
+    $('pTheory').textContent = th ? GL.pct(th.a, 1) : '—';
+    $('pTheory').className = 'v ' + (th ? (th.a > 0.5 ? 'pos' : th.a < 0.5 ? 'neg' : '') : '');
+    $('pTheoryS').innerHTML = th ? '電腦 ' + GL.pct(1 - th.a, 1) : '&nbsp;';
+    $('pObs').textContent = S.g ? GL.pct(S.you / S.g) : '—';
+    $('pObsS').textContent = GL.num(S.you) + ' / ' + GL.num(S.g) + ' 場';
+    $('pLen').textContent = th ? th.exp.toFixed(1) + ' 次' : '—';
+    $('pLenS').textContent = S.g ? '實測平均 ' + (S.total / S.g).toFixed(1) + ' 次' : '理論平均';
+    cRate.set([{ name: '你的累積勝率', color: '#ffe49a', x: S.x, y: S.r, w: 2.2 }],
+      th ? { hLines: [{ y: th.a, color: 'rgba(62,229,143,.85)', label: '理論 ' + GL.pct(th.a, 1) }, { y: 0.5, color: 'rgba(255,255,255,.25)', dash: [2, 4] }] } : {});
+    // 次數分布：3..21，最後一格是 22+
+    const labels = [], obs = [], marks = [];
+    const sumPm = th ? th.pmf : new Float64Array(80);
+    let tail = 0; for (let t = 22; t < 80; t++) tail += sumPm[t];
+    for (let t = 3; t <= 22; t++) {
+      labels.push(t === 22 ? '22+' : String(t));
+      obs.push(S.g ? S.lens[t - 3] / S.g : 0);
+      marks.push(th ? (t === 22 ? tail : sumPm[t]) : null);
+    }
+    cLen.set(labels, obs, { marks, markName: '理論', colors: obs.map(() => '#6fb4ff'), colorLo: obs.map(() => 'rgba(20,70,130,.55)') });
+    renderMatrix(); renderChain();
+  }
+
+  function renderMatrix() {
+    const t = $('mx');
+    let h = '<tr><th class="corner">你＼電腦</th>' + SEQS.map(s => '<th>' + s + '</th>').join('') + '</tr>';
+    for (const r of SEQS) {
+      h += '<tr><th class="rh">' + r + '</th>';
+      for (const c of SEQS) {
+        if (r === c) { h += '<td class="diag">—</td>'; continue; }
+        const p = theory(r, c).a;
+        const bg = p >= 0.5 ? 'rgba(62,229,143,' + ((p - 0.5) * 1.7 + 0.06).toFixed(2) + ')' : 'rgba(255,84,104,' + ((0.5 - p) * 1.7 + 0.06).toFixed(2) + ')';
+        h += '<td data-r="' + r + '" data-c="' + c + '" class="' + (best(r) === c ? 'best ' : '') + (r === P && c === C ? 'cur' : '') + '" style="background:' + bg + '">' + Math.round(p * 100) + '</td>';
+      }
+      h += '</tr>';
+    }
+    t.innerHTML = h;
+  }
+
+  function renderChain() {
+    const seen = [], el = $('chain');
+    let s = P;
+    while (!seen.includes(s)) { seen.push(s); s = best(s); }
+    const loopStart = seen.indexOf(s);
+    let h = '';
+    seen.forEach((q, i) => {
+      h += '<span class="node ' + (i === 0 ? 'start ' : '') + (i >= loopStart ? 'loop' : '') + '">' + [...q].map(l => '<span class="cc ' + (l === 'H' ? 'h' : 't') + '">' + l + '</span>').join('') + '</span>';
+      const nxt = best(q);
+      h += '<span class="arr"><b>→</b>' + Math.round(theory(nxt, q).a * 100) + '%</span>';
+    });
+    h += '<span class="node loop">' + [...s].map(l => '<span class="cc ' + (l === 'H' ? 'h' : 't') + '">' + l + '</span>').join('') + '</span>';
+    el.innerHTML = h;
+    $('chainTxt').innerHTML = '<p>箭頭上的百分比，是「右邊那組」打贏「左邊那組」的機率。從 <b>' + P + '</b> 開始一路剋下去，' +
+      (loopStart === 0 ? '最後<b>繞回自己</b>，形成完整的循環。' : '會走進一個 <b>' + (seen.length - loopStart) + ' 個序列的循環</b>（藍框），永遠找不到「最強」。') + '</p>';
+  }
+
+  /* ───── 事件 ───── */
+  $('go').addEventListener('click', duel);
+  $('sim').addEventListener('click', async () => {
+    if (running || P === C) return;
+    running = true; $('go').disabled = true; $('sim').disabled = true;
+    const n = +$('simN').value;
+    simulate(n);
+    $('msg').innerHTML = '剛模擬了 <b>' + GL.num(n) + '</b> 場<small>你贏 ' + GL.pct(S.you / S.g) + '，理論值是 ' + GL.pct(theory(P, C).a) + '。累計共 ' + GL.num(S.g) + ' 場。</small>';
+    running = false; $('sim').disabled = false; applyPair(); refresh();
+  });
+  $('reset').addEventListener('click', () => { if (!running) { S = fresh(); refresh(); } });
+  $('mode').addEventListener('change', e => {
+    mode = e.target.value;
+    if (mode === 'second') { do { C = GL.pick(SEQS); } while (C === P); }
+    pairChanged();
+  });
+  $('reroll').addEventListener('click', () => { if (running) return; do { C = GL.pick(SEQS); } while (C === P); pairChanged(); });
+  $('mx').addEventListener('click', e => {
+    const td = e.target.closest('td[data-r]'); if (!td || running) return;
+    P = td.dataset.r; C = td.dataset.c;
+    mode = 'free'; $('mode').value = 'free';
+    pairChanged();
+  });
+
+  pairChanged();
+})();
+</script>
+</body>
+</html>

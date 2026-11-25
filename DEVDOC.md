@@ -241,7 +241,32 @@ exam/
 
 純前端實驗，**不經過 `tools/build-site.mjs`**，每個子資料夾是獨立的單檔頁面（`noindex`，不放進 sitemap）。本機要用 `localhost` 開（WebGPU 需要 secure context，`file://` 不行）；`.claude/launch.json` 的 `site` 設定會用 `python -m http.server 8765` 起伺服器。
 
-### `lab/stpetersburg/`：聖彼得堡賭局模擬
+### `lab/gamblelab/`：GambleLab 博弈實驗室（六個可玩的博弈實驗）
+
+首頁 `gamblelab/index.html` 是入口，底下每個資料夾是一個遊戲。**全部不需要 WebGPU，任何瀏覽器都能開**。`lab/stpetersburg/` 只剩一個轉址頁（舊網址已公開過）。
+
+```
+gamblelab/
+  index.html        入口（六張卡片）
+  shared/gl.css     共用賭場深色主題：賭桌(.felt)、牌板(.plate)、按鈕(.btn)、開關、卡片、圖表容器
+  shared/gl.js      共用腳本：密碼學亂數池、格式化、基本防護、GL.Chart（折線）、GL.Bars（長條）
+  stpetersburg/     聖彼得堡賭局（自成一檔，沒用 shared，見下節）
+  montyhall/        蒙提霍爾（3／10／100 扇門）
+  penney/           潘尼硬幣對決（人機對戰 + 8×8 勝率矩陣）
+  martingale/       馬丁格爾加倍法（vs 平注）
+  kelly/            凱利公式（成長率曲線 + 平行宇宙）
+  parrondo/         帕隆多悖論（四種玩法比較）
+```
+
+- **共通設計**：每個遊戲頁都是「上面一張賭桌可以真的玩，下面『數據分析』區用圖表呈現」。**所有隨機走 `GL.rand()`**（`crypto.getRandomValues` 一次抽 16384 個 uint32 的池子，大量模擬也夠快），不使用 `Math.random` 決定結果。大量模擬用 `await GL.tick()` 分批讓出執行緒，畫面才不會卡。
+- **`GL.Chart`**：零相依 canvas 折線圖，支援線性／對數 Y 軸、多條線（`alpha` 做 spaghetti 圖）、水平／垂直參考線、標記點、滑鼠游標十字線與數值提示、DPR 與 ResizeObserver 自動重畫。長序列（>解析度）會自動抽樣。**建構時給的 `xMin/xMax/yMin/yMax` 是預設範圍，`set(series, extra)` 的 `extra` 可以覆蓋**。`GL.Bars` 是長條圖，可加紅色「理論值」刻度。
+- **基本防護**同聖彼得堡頁（寫在 `gl.js` 載入時就生效；數字輸入框例外可以選取）。
+- **理論值是算出來的，不是寫死的**：潘尼的 8×8 矩陣與帕隆多的每手報酬都用馬可夫鏈精確計算，頁面上的實測值拿來對照；改規則（例如帕隆多的 ε）理論值會跟著變。
+- **數字已驗證過**：蒙提霍爾 1/3 與 2/3；潘尼 HHH 對 THH＝12.5%（50,000 場實測也是 12.5%）、平均 7.0 次結束；凱利 p=0.6、b=1 時 f*=20%、成長率 +2.01%；帕隆多隨機交替 ε=0.005 時每手 +0.0157（模擬 +15.7 / 1000 手）。
+- **馬丁格爾頁的取捨**：每局最多 2,000 手（`MAXH`）避免平注在負期望下拖太久；下一手超過資金或桌上限就當場「破功」並結束該局。有賭場優勢時平注反而虧更多，是因為期望損失＝優勢×總下注額，平注玩得久、總下注額大（頁面上有說明）。
+- **新增遊戲**：複製 `montyhall/` 當範本，引用 `../shared/gl.css`、`../shared/gl.js`，在 `gamblelab/index.html` 補一張卡片。
+
+### `lab/gamblelab/stpetersburg/`：聖彼得堡賭局模擬
 - **內容**：單檔、**不需要 WebGPU**（任何瀏覽器都能開，`file://` 也行）。付 NT$100 入場，丟硬幣到第一次正面，第 n 次才正面獎金 2ⁿ；顯示投擲次數、獎金、扣掉入場費的淨損益，右側有累計戰績、「第幾次才正面」直方圖（紅色刻度＝理論機率 ½ⁿ）、牌局紀錄。入場費常數 `ENTRY = 100n`。
 - **真隨機**：`crypto.getRandomValues` 取一個 byte 的最低位元（均勻、無偏）。**先抽結果、再演動畫**，所以動畫的圈數、彈跳、晃動用 `Math.random` 只是演出，不影響結果。
 - **3D 硬幣**：純 CSS 3D，沒有 canvas／WebGL。正反兩面是 `translateZ(±t/2)` 的圓盤（反面要用 `rotateX(180deg)`，不能用 `rotateY(180deg)`，否則停在反面時字會倒過來），側邊是 64 片細長矩形（`rotateZ → translateY(-R) → rotateX(90deg)`），深淺相間做出滾邊。硬幣躺在桌面的傾角 `TILT = 52°`，`rotateX(TILT + 翻轉角)`；翻轉角靜止時是 0（正）或 180（反）。**`.stage`、`.cw`、`.coin` 這條祖先鏈不能加 `filter`／`opacity`／`overflow`，會壓平 3D。**

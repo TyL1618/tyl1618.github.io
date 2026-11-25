@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="zh-Hant" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>帕隆多悖論 · GambleLab</title>
+<link rel="stylesheet" href="../shared/gl.css">
+<style>
+  .gm { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 4px 0 14px; }
+  .gc { text-align: left; padding: 16px 18px; border-radius: 18px; color: inherit; cursor: pointer; border: 1px solid rgba(245, 196, 81, .28); background: linear-gradient(180deg, rgba(0, 0, 0, .5), rgba(0, 0, 0, .3)); transition: transform .12s, box-shadow .2s, border-color .2s; }
+  .gc:hover { transform: translateY(-3px); border-color: rgba(245, 196, 81, .7); box-shadow: 0 10px 28px rgba(0, 0, 0, .5); }
+  .gc:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 3px; }
+  .gc h3 { margin: 0 0 3px; font-family: var(--serif); font-size: 21px; color: var(--gold-hi); letter-spacing: .1em; }
+  .gc h3 small { font-family: var(--sans); font-size: 12px; letter-spacing: 0; color: #9fb0a4; margin-left: 8px; font-weight: 400; }
+  .gc p { margin: 0 0 10px; font-size: 13px; color: #a9b3a8; line-height: 1.6; }
+  .rule2 { display: grid; gap: 8px; }
+  .rl { padding: 8px 10px; border-radius: 10px; background: rgba(255, 255, 255, .04); border: 1px solid transparent; transition: .2s; }
+  .rl.on { background: rgba(245, 196, 81, .12); border-color: rgba(245, 196, 81, .6); box-shadow: 0 0 16px rgba(245, 196, 81, .25); }
+  .rl .t { display: flex; justify-content: space-between; font-size: 12.5px; color: #d6cdb4; margin-bottom: 5px; }
+  .rl .t b { font-variant-numeric: tabular-nums; }
+  .pb { display: flex; height: 13px; border-radius: 7px; overflow: hidden; background: #3a1018; }
+  .pb i { display: block; background: linear-gradient(180deg, #5af0a4, #1fae67); }
+  .gc.b .rl.bad .pb i { background: linear-gradient(180deg, #ffb86b, #e07a18); }
+  .modes { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 4px; }
+  .res { text-align: center; min-height: 3em; }
+  .ring { display: inline-flex; gap: 6px; align-items: center; }
+  .ring .m { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: rgba(255, 255, 255, .06); color: #8d9a8f; border: 1px solid rgba(255, 255, 255, .1); }
+  .ring .m.on { background: radial-gradient(circle at 35% 30%, #fff6c8, #f5c451 60%, #9a6b12); color: #5a3a00; border-color: #ffe49a; }
+  .ring .m.on.bad { background: radial-gradient(circle at 35% 30%, #ffd2d8, #ff5468 60%, #8f1425); color: #fff; border-color: #ff9aa6; }
+  table.cmp { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+  table.cmp th, table.cmp td { padding: 9px 6px; border-bottom: 1px solid rgba(255, 255, 255, .06); text-align: right; }
+  table.cmp th:first-child, table.cmp td:first-child { text-align: left; font-weight: 600; }
+  table.cmp thead th { color: var(--gold); font-family: var(--serif); letter-spacing: .06em; font-weight: 700; font-size: 13px; }
+  table.cmp tr:last-child td { border-bottom: 0; }
+  table.cmp td i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 7px; vertical-align: -1px; }
+  .prog { font-size: 12.5px; color: #9fb0a4; min-width: 7em; }
+  @media (max-width: 640px) { .gm { grid-template-columns: 1fr; } table.cmp { font-size: 12.5px; } }
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="wrap">
+  <header class="top">
+    <a class="back" href="../">← GambleLab</a>
+    <h1>帕隆多悖論</h1>
+    <p class="tag"><i>♥</i>PARRONDO'S PARADOX<i>♠</i></p>
+    <p class="rule">有兩個遊戲：<b>遊戲 A</b> 長期會輸錢；<b>遊戲 B</b> 長期也會輸錢。<br>但如果你<b>把兩個交替著玩</b>，資金竟然會<b>穩定上升</b>。兩個輸家加在一起，變成贏家。</p>
+  </header>
+
+  <section class="felt">
+    <div class="opts">
+      <label class="opt">不公平程度 ε（越大越吃虧）<select id="eps">
+        <option value="0">0（遊戲 A 完全公平）</option>
+        <option value="0.005" selected>0.005（經典設定）</option>
+        <option value="0.01">0.01</option>
+        <option value="0.02">0.02（太吃虧，悖論消失）</option>
+      </select></label>
+      <label class="opt">每次按下玩幾手<select id="rep"><option value="1" selected>1 手</option><option value="10">10 手</option><option value="100">100 手</option></select></label>
+    </div>
+
+    <div class="plates">
+      <div class="plate gold"><span class="k">目前資金</span><b class="v" id="pCap">0</b><span class="s">每贏 +1、每輸 −1（可以是負的）</span></div>
+      <div class="plate"><span class="k">已玩手數</span><b class="v" id="pN">0</b><span class="s" id="pWL">0 贏 / 0 輸</span></div>
+      <div class="plate"><span class="k">資金除以 3 的餘數</span><b class="v"><span class="ring" id="ring"></span></b><span class="s" id="pRingS">&nbsp;</span></div>
+    </div>
+
+    <div class="gm">
+      <button type="button" class="gc a" id="gA">
+        <h3>遊戲 A<small>點我玩一手</small></h3>
+        <p>丟一枚<b>略不公平</b>的硬幣，每次都一樣。</p>
+        <div class="rule2"><div class="rl on"><div class="t"><span>每一手贏的機率</span><b id="aP">49.5%</b></div><div class="pb"><i id="aBar" style="width:49.5%"></i></div></div></div>
+      </button>
+      <button type="button" class="gc b" id="gB">
+        <h3>遊戲 B<small>點我玩一手</small></h3>
+        <p>贏的機率<b>看你目前的資金</b>而定：</p>
+        <div class="rule2">
+          <div class="rl bad" id="bBad"><div class="t"><span>資金是 3 的倍數（0, ±3, ±6…）</span><b id="bP0">9.5%</b></div><div class="pb"><i id="bBar0" style="width:9.5%"></i></div></div>
+          <div class="rl" id="bGood"><div class="t"><span>其他情況（餘數 1 或 2）</span><b id="bP1">74.5%</b></div><div class="pb"><i id="bBar1" style="width:74.5%"></i></div></div>
+        </div>
+      </button>
+    </div>
+
+    <div class="msg res" id="msg"></div>
+    <div class="modes">
+      <button class="btn blue" id="mMix">隨機交替 A / B</button>
+      <button class="btn blue" id="mAB">輪替 A A B B</button>
+      <button class="btn ghost" id="mNew">重來（資金歸零）</button>
+    </div>
+
+    <div class="tools">
+      <span class="lbl">大量模擬</span>
+      <select id="players"><option value="1000">1,000 位玩家</option><option value="3000" selected>3,000 位玩家</option><option value="10000">10,000 位玩家</option></select>
+      <select id="rounds"><option value="500">玩 500 手</option><option value="1000" selected>玩 1,000 手</option><option value="2000">玩 2,000 手</option></select>
+      <button class="btn sm" id="sim">開始模擬</button>
+      <span class="prog" id="prog"></span>
+    </div>
+  </section>
+
+  <h2 class="sect">數據分析</h2>
+  <div class="grid2">
+    <div class="card wide">
+      <h2>四種玩法：所有玩家的「平均資金」隨手數的變化</h2>
+      <p class="sub">每位玩家從 0 元開始，四種玩法各玩同樣多手。線是所有玩家的平均資金。滑鼠移上去可以看每一種的數值。</p>
+      <div class="chart tall"><canvas id="cAvg"></canvas></div>
+    </div>
+
+    <div class="card">
+      <h2>結果對照</h2>
+      <p class="sub" id="cmpSub">按「開始模擬」。</p>
+      <table class="cmp" id="cmp"></table>
+    </div>
+    <div class="card">
+      <h2>關鍵：停在「壞狀態」的時間</h2>
+      <p class="sub">遊戲 B 的陷阱是「資金剛好是 3 的倍數」（贏面只有約 10%）。長條是各玩法停在陷阱的時間比例。</p>
+      <div class="chart short"><canvas id="cBad"></canvas></div>
+    </div>
+
+    <div class="card">
+      <h2>你手動玩的資金曲線</h2>
+      <p class="sub">用上面的按鈕自己玩。只玩 A 或只玩 B 會慢慢下滑，按「隨機交替」看看能不能爬上去（單一玩家運氣成分大，要多玩幾百手）。</p>
+      <div class="chart short"><canvas id="cMe"></canvas></div>
+    </div>
+    <div class="card">
+      <h2>為什麼會這樣？</h2>
+      <div class="explain">
+        <p>遊戲 B 本身是個<b>「陷阱」遊戲</b>：只要資金剛好是 3 的倍數，你幾乎必輸（贏面約 10%）；其他時候贏面很高（約 75%）。只玩 B，你會<b>花太多時間（約 38%）卡在陷阱裡</b>，剛好把高贏面的好處吃光，淨結果略負。</p>
+        <p>遊戲 A 雖然略輸，但它會<b>把你的資金「洗牌」</b>，打亂你和 3 的倍數的關係。穿插 A 之後，你停在陷阱的時間降到約 <b>35%</b>，B 的好處就浮出來，超過 A 的小小損失。</p>
+        <p>這不是「兩個輸的疊起來變贏」的魔法：<b>真正有價值的是「狀態被攪動」</b>。悖論要成立，A 的吃虧程度 ε 必須夠小。把 ε 改成 0.02 就會看到悖論消失。</p>
+        <p>帕隆多悖論啟發了「布朗棘輪」的研究，也被用來解釋一些「看似虧損的策略組合、整體卻獲利」的現象，但它<b>不代表</b>賭場輪盤與撲克可以靠換著玩翻身：那些遊戲沒有這種「看資金決定機率」的結構。</p>
+      </div>
+    </div>
+  </div>
+
+  <footer class="foot">
+    隨機來源：<code>crypto.getRandomValues</code>（密碼學等級亂數）。理論值由程式用馬可夫鏈精確計算。金額皆為虛擬，不會儲存任何資料，重新整理就歸零。
+  </footer>
+</div>
+
+<script src="../shared/gl.js"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = GL.$;
+  const eps = () => +$('eps').value;
+  const pA = () => 0.5 - eps();
+  const pB = m => (m === 0 ? 0.1 : 0.75) - eps();
+  const mod3 = c => ((c % 3) + 3) % 3;
+
+  const KINDS = [
+    { id: 'A', name: '只玩 A', color: '#ff8d9b' },
+    { id: 'B', name: '只玩 B', color: '#ffb86b' },
+    { id: 'mix', name: '隨機交替 A / B', color: '#3ee58f' },
+    { id: 'aabb', name: '輪替 A A B B', color: '#6fb4ff' },
+  ];
+
+  /* ───── 理論：在（輪次相位 × 資金除以 3 的餘數）上做馬可夫鏈，算長期每手報酬與停在壞狀態的比例 ───── */
+  function theory(kind) {
+    const L = kind === 'aabb' ? 4 : 1;
+    let d = Array.from({ length: L }, () => [0, 0, 0]); d[0][0] = 1;
+    let drift = 0, bad = 0, cnt = 0;
+    const T = 3000, A = pA();
+    for (let t = 0; t < T; t++) {
+      const nd = Array.from({ length: L }, () => [0, 0, 0]);
+      for (let ph = 0; ph < L; ph++) for (let m = 0; m < 3; m++) {
+        const pr = d[ph][m]; if (!pr) continue;
+        let w;
+        if (kind === 'A') w = A;
+        else if (kind === 'B') w = pB(m);
+        else if (kind === 'mix') w = 0.5 * A + 0.5 * pB(m);
+        else w = ph < 2 ? A : pB(m);
+        if (t >= 1500) { drift += pr * (2 * w - 1); if (m === 0) bad += pr; cnt += pr; }
+        nd[(ph + 1) % L][(m + 1) % 3] += pr * w;
+        nd[(ph + 1) % L][(m + 2) % 3] += pr * (1 - w);
+      }
+      d = nd;
+    }
+    return { drift: drift / cnt, bad: bad / cnt };
+  }
+
+  /* ───── 模擬：N 位玩家、R 手，回傳平均資金曲線 ───── */
+  function simKind(kind, N, R) {
+    const sum = new Float64Array(R + 1);
+    const A = pA(), B0 = pB(0), B1 = pB(1);
+    let bad = 0, prof = 0, fin = 0;
+    for (let n = 0; n < N; n++) {
+      let c = 0;
+      for (let t = 0; t < R; t++) {
+        const m = ((c % 3) + 3) % 3;
+        let p;
+        if (kind === 'A') p = A;
+        else if (kind === 'B') p = m === 0 ? B0 : B1;
+        else if (kind === 'mix') p = GL.rand() < 0.5 ? A : (m === 0 ? B0 : B1);
+        else p = (t & 3) < 2 ? A : (m === 0 ? B0 : B1);
+        if (m === 0) bad++;
+        c += GL.rand() < p ? 1 : -1;
+        sum[t + 1] += c;
+      }
+      fin += c; if (c > 0) prof++;
+    }
+    for (let t = 1; t <= R; t++) sum[t] /= N;
+    return { avg: Array.from(sum), final: fin / N, profit: prof / N, bad: bad / (N * R) };
+  }
+
+  /* ───── 手動遊玩 ───── */
+  let me, busy = false;
+  const newMe = () => { me = { c: 0, n: 0, w: 0, l: 0, hist: [0] }; };
+  function play(game) {                       // game: 'A' | 'B' | 'mix' | 'aabb'
+    const g = game === 'mix' ? (GL.rand() < 0.5 ? 'A' : 'B') : game === 'aabb' ? ((me.n & 3) < 2 ? 'A' : 'B') : game;
+    const m = mod3(me.c);
+    const p = g === 'A' ? pA() : pB(m);
+    const win = GL.rand() < p;
+    me.c += win ? 1 : -1; me.n++; win ? me.w++ : me.l++; me.hist.push(me.c);
+    return { g, win, p, m };
+  }
+  function doPlay(game) {
+    const k = +$('rep').value;
+    let r = null;
+    for (let i = 0; i < k; i++) r = play(game);
+    render();
+    const nm = { A: '遊戲 A', B: '遊戲 B', mix: '隨機交替', aabb: '輪替 AABB' }[game];
+    $('msg').innerHTML = k === 1
+      ? nm + (game === 'mix' || game === 'aabb' ? '（這手是 ' + r.g + '）' : '') + '：贏的機率 ' + GL.pct(r.p, 1) + ' → ' + (r.win ? '<b style="color:var(--win)">贏了 +1</b>' : '<b style="color:var(--lose)">輸了 −1</b>') +
+        (r.g === 'B' && r.m === 0 ? '<small>你剛好卡在「3 的倍數」陷阱，贏面只有約 10%。</small>' : '')
+      : nm + '：連玩 <b>' + k + '</b> 手<small>目前資金 ' + GL.sign(me.c) + '（共 ' + me.n + ' 手）</small>';
+  }
+
+  function render() {
+    const m = mod3(me.c);
+    $('pCap').textContent = me.c === 0 ? '0' : GL.sign(me.c);
+    $('pCap').className = 'v ' + GL.cls(me.c);
+    $('pN').textContent = GL.num(me.n); $('pWL').textContent = me.w + ' 贏 / ' + me.l + ' 輸';
+    $('ring').innerHTML = [0, 1, 2].map(i => '<span class="m ' + (i === m ? 'on ' : '') + (i === 0 ? 'bad' : '') + '">' + i + '</span>').join('');
+    $('pRingS').textContent = m === 0 ? '⚠ 在 B 的陷阱裡' : '在 B 的好位置';
+    $('bBad').classList.toggle('on', m === 0); $('bGood').classList.toggle('on', m !== 0);
+    cMe.set([{ name: '你的資金', color: '#ffe49a', y: me.hist, w: 2.4, fill: true }], { hLines: [{ y: 0, color: 'rgba(255,255,255,.4)', dash: [4, 5] }], noLegend: true, yZero: true });
+  }
+
+  /* ───── 圖表與表格 ───── */
+  const cAvg = new GL.Chart($('cAvg'), { xFmt: v => GL.num(v), yFmt: v => v.toFixed(Math.abs(v) < 10 ? 1 : 0), xLabel: '第幾手', yLabel: '平均資金', xName: '第 ', yZero: true });
+  const cBad = new GL.Bars($('cBad'), { yFmt: v => GL.pct(v, 0), valueFmt: v => GL.pct(v, 1), padB: 36 });
+  const cMe = new GL.Chart($('cMe'), { xFmt: v => String(Math.round(v)), yFmt: v => String(Math.round(v)), xLabel: '手數', xName: '第 ', yZero: true, padL: 48 });
+  let results = null;
+
+  function showParams() {
+    const e = eps();
+    $('aP').textContent = GL.pct(0.5 - e, 1); $('aBar').style.width = (50 - e * 100) + '%';
+    $('bP0').textContent = GL.pct(0.1 - e, 1); $('bBar0').style.width = (10 - e * 100) + '%';
+    $('bP1').textContent = GL.pct(0.75 - e, 1); $('bBar1').style.width = (75 - e * 100) + '%';
+  }
+
+  async function runSim() {
+    if (busy) return;
+    busy = true; $('sim').disabled = true;
+    const N = +$('players').value, R = +$('rounds').value;
+    const out = {};
+    for (let i = 0; i < KINDS.length; i++) {
+      $('prog').textContent = '模擬中 ' + (i + 1) + ' / 4：' + KINDS[i].name;
+      await GL.tick();
+      out[KINDS[i].id] = simKind(KINDS[i].id, N, R);
+    }
+    results = { out, N, R, e: eps(), th: Object.fromEntries(KINDS.map(k => [k.id, theory(k.id)])) };
+    $('prog').textContent = '完成 ✔';
+    busy = false; $('sim').disabled = false;
+    renderResults();
+  }
+
+  function renderResults() {
+    if (!results) return;
+    const { out, N, R, e, th } = results;
+    cAvg.set(KINDS.map(k => ({ name: k.name, color: k.color, y: out[k.id].avg, w: 2.6 })), { hLines: [{ y: 0, color: 'rgba(255,255,255,.4)', dash: [] }], yZero: true });
+    const bk = KINDS.filter(k => k.id !== 'A');
+    cBad.set(bk.map(k => k.name.replace('隨機交替 A / B', '隨機交替')), bk.map(k => out[k.id].bad), {
+      colors: bk.map(k => k.color), colorLo: bk.map(() => 'rgba(60,40,10,.6)'), marks: bk.map(k => th[k.id].bad), markName: '理論值', yMax: 0.5, showZero: true,
+    });
+    $('cmpSub').textContent = N.toLocaleString('en-US') + ' 位玩家 × ' + GL.num(R) + ' 手，ε = ' + e + '。「理論」是馬可夫鏈精確解（每手報酬 × 手數）。';
+    $('cmp').innerHTML = '<thead><tr><th>玩法</th><th>平均最終資金</th><th>理論</th><th>賺錢的玩家</th></tr></thead><tbody>' +
+      KINDS.map(k => {
+        const o = out[k.id], tv = th[k.id].drift * R;
+        return '<tr><td><i style="background:' + k.color + '"></i>' + k.name + '</td><td class="' + GL.cls(o.final) + '">' + (o.final >= 0 ? '+' : '−') + Math.abs(o.final).toFixed(1) + '</td><td>' + (tv >= 0 ? '+' : '−') + Math.abs(tv).toFixed(1) + '</td><td>' + GL.pct(o.profit, 0) + '</td></tr>';
+      }).join('') + '</tbody>';
+  }
+
+  /* ───── 事件 ───── */
+  $('gA').addEventListener('click', () => doPlay('A'));
+  $('gB').addEventListener('click', () => doPlay('B'));
+  $('mMix').addEventListener('click', () => doPlay('mix'));
+  $('mAB').addEventListener('click', () => doPlay('aabb'));
+  $('mNew').addEventListener('click', () => { newMe(); $('msg').innerHTML = '重新開始<small>資金歸零。先試試只玩 A、只玩 B，再試試交替。</small>'; render(); });
+  $('sim').addEventListener('click', runSim);
+  $('eps').addEventListener('change', () => { showParams(); newMe(); render(); $('msg').innerHTML = 'ε 改了，資金歸零。<small>重新按「開始模擬」看新的結果。</small>'; runSim(); });
+  $('players').addEventListener('change', () => { });
+
+  showParams(); newMe(); render();
+  $('msg').innerHTML = '點上面的遊戲 A、遊戲 B，或按「隨機交替」開始玩<small>下面會自動跑一次大量模擬給你看。</small>';
+  runSim();
+})();
+</script>
+</body>
+</html>

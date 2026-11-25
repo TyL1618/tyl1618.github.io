@@ -1,0 +1,154 @@
+/* GambleLab 共用樣式：賭場深色主題。每個遊戲頁只放自己專屬的樣式。 */
+:root {
+  color-scheme: dark;
+  --gold: #f5c451;
+  --gold-hi: #ffe49a;
+  --gold-lo: #9a6b12;
+  --ink: #e9e1cf;
+  --dim: #8f8872;
+  --win: #3ee58f;
+  --lose: #ff5468;
+  --blue: #6fb4ff;
+  --serif: "Noto Serif TC", "PMingLiU", "Songti TC", Georgia, serif;
+  --sans: system-ui, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+}
+* { box-sizing: border-box; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-user-drag: none; -webkit-tap-highlight-color: transparent; }
+html { -webkit-text-size-adjust: 100%; }
+@media print { html, body { display: none !important; } }
+body { margin: 0; min-height: 100vh; color: var(--ink); font-family: var(--sans); background: #050407; }
+button, input, select { font: inherit; }
+.bg { position: fixed; inset: 0; z-index: -1; background:
+    radial-gradient(900px 520px at 50% -12%, rgba(170, 24, 48, .30), transparent 70%),
+    radial-gradient(700px 520px at 95% 105%, rgba(14, 96, 72, .26), transparent 70%),
+    radial-gradient(640px 420px at -5% 85%, rgba(86, 44, 128, .20), transparent 70%),
+    #050407; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 18px 20px 48px; }
+
+/* ───── 標題 ───── */
+header.top { text-align: center; padding: 6px 0 20px; position: relative; }
+.back { position: absolute; left: 0; top: 8px; color: var(--dim); text-decoration: none; font-size: 13px; padding: 4px 10px; border: 1px solid rgba(245, 196, 81, .2); border-radius: 99px; }
+.back:hover { color: var(--gold-hi); border-color: rgba(245, 196, 81, .55); }
+header.top h1 { margin: 6px 0 0; font-family: var(--serif); font-weight: 900; font-size: clamp(30px, 5.2vw, 52px); letter-spacing: .14em; line-height: 1.15;
+  background: linear-gradient(180deg, #fff2bd 0%, #f5c451 45%, #a8700f 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 2px 14px rgba(245, 196, 81, .28)); }
+.tag { margin: 4px 0 10px; color: #b4893a; letter-spacing: .5em; font-size: 12px; padding-left: .5em; }
+.tag i { font-style: normal; color: #c8334a; margin: 0 .4em; }
+.rule { margin: 0 auto; max-width: 780px; color: #b9b19a; font-size: 14.5px; line-height: 1.8; }
+.rule b { color: var(--gold-hi); font-weight: 600; }
+
+/* ───── 賭桌 ───── */
+.felt { --d: 200px; position: relative; border-radius: 26px; padding: 18px 20px 20px; margin: 9px 9px 36px;
+  background:
+    radial-gradient(ellipse 80% 55% at 50% 38%, rgba(60, 190, 140, .22), transparent 70%),
+    repeating-linear-gradient(45deg, rgba(0, 0, 0, .055) 0 2px, transparent 2px 5px),
+    radial-gradient(ellipse at 50% 30%, #0f5a46 0%, #0a3f32 48%, #052319 100%);
+  box-shadow: 0 0 0 1px rgba(245, 196, 81, .55), inset 0 0 0 7px #07140f, inset 0 0 0 8px rgba(245, 196, 81, .35), inset 0 0 90px rgba(0, 0, 0, .6), 0 30px 80px rgba(0, 0, 0, .65); }
+.felt::before { content: ""; position: absolute; inset: -9px; border-radius: 34px; border: 5px dotted #ffd35c; pointer-events: none;
+  filter: drop-shadow(0 0 5px rgba(255, 190, 60, .9)); animation: bulbs 1.8s ease-in-out infinite alternate; }
+@keyframes bulbs { from { opacity: .5; } to { opacity: 1; } }
+.felt > * { position: relative; z-index: 1; }
+
+.plates { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 14px; }
+.plate { padding: 10px 14px 9px; border-radius: 14px; background: linear-gradient(180deg, rgba(0, 0, 0, .52), rgba(0, 0, 0, .34)); border: 1px solid rgba(245, 196, 81, .24); text-align: center; min-width: 0; }
+.plate .k { display: block; font-size: 11.5px; letter-spacing: .22em; color: #bfae7f; }
+.plate .v { display: block; font-family: var(--serif); font-size: clamp(19px, 2.8vw, 27px); font-weight: 800; color: #f1ead8; font-variant-numeric: tabular-nums; margin: 2px 0 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plate .s { display: block; font-size: 11.5px; color: #8d9a8f; min-height: 1.3em; }
+.plate.gold .v { color: var(--gold-hi); text-shadow: 0 0 18px rgba(245, 196, 81, .45); }
+.plate .v.pos, .pos { color: var(--win); }
+.plate .v.neg, .neg { color: var(--lose); }
+
+.msg { text-align: center; font-family: var(--serif); font-size: clamp(16px, 2.4vw, 21px); font-weight: 700; color: #f1ead8; line-height: 1.6; min-height: 3.2em; padding: 6px 10px; display: grid; place-items: center; }
+.msg b { color: var(--gold-hi); }
+.msg small { display: block; font-family: var(--sans); font-weight: 400; font-size: 13px; color: #9fb0a4; }
+
+/* ───── 按鈕與開關 ───── */
+.controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 18px; margin-top: 14px; }
+.btn { position: relative; padding: 13px 22px; border: 0; border-radius: 13px; cursor: pointer; font-weight: 800; font-size: 16px; letter-spacing: .05em; color: #2b1900; overflow: hidden;
+  background: linear-gradient(180deg, #ffe9a0 0%, #f5c451 48%, #c58a17 100%); box-shadow: 0 0 0 1px #ffe9a0 inset, 0 5px 0 #7b520b, 0 10px 22px rgba(0, 0, 0, .5); transition: transform .08s, box-shadow .08s, filter .2s; }
+.btn:hover:not(:disabled) { filter: brightness(1.07); }
+.btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 0 0 1px #ffe9a0 inset, 0 2px 0 #7b520b, 0 5px 12px rgba(0, 0, 0, .5); }
+.btn:disabled { cursor: default; filter: saturate(.3) brightness(.55); }
+.btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.btn.sm { padding: 8px 14px; font-size: 14px; border-radius: 10px; box-shadow: 0 0 0 1px #ffe9a0 inset, 0 3px 0 #7b520b, 0 6px 14px rgba(0, 0, 0, .45); }
+.btn.sm:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 0 0 1px #ffe9a0 inset, 0 1px 0 #7b520b; }
+.btn.ghost { color: var(--gold-hi); background: rgba(0, 0, 0, .35); box-shadow: 0 0 0 1px rgba(245, 196, 81, .45) inset; font-weight: 600; }
+.btn.ghost:active:not(:disabled) { box-shadow: 0 0 0 1px rgba(245, 196, 81, .8) inset; }
+.btn.red { color: #fff; background: linear-gradient(180deg, #ff7a8a, #d6283e 55%, #8f1425); box-shadow: 0 0 0 1px #ff9aa6 inset, 0 5px 0 #5c0b17, 0 10px 22px rgba(0, 0, 0, .5); }
+.btn.blue { color: #04182e; background: linear-gradient(180deg, #bfe0ff, #6fb4ff 55%, #2c78c8); box-shadow: 0 0 0 1px #d6ebff inset, 0 5px 0 #17406b, 0 10px 22px rgba(0, 0, 0, .5); }
+.btn.on { box-shadow: 0 0 0 2px #fff inset, 0 0 22px rgba(245, 196, 81, .7); }
+
+.sw { display: flex; align-items: center; gap: 10px; cursor: pointer; position: relative; }
+.sw input { position: absolute; opacity: 0; pointer-events: none; }
+.sw i { width: 46px; height: 26px; border-radius: 99px; flex: none; position: relative; background: #101712; border: 1px solid rgba(245, 196, 81, .32); transition: .2s; }
+.sw i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #7d8a80; transition: .2s; }
+.sw input:checked + i { background: #6e4a0b; border-color: var(--gold); box-shadow: 0 0 16px rgba(245, 196, 81, .5); }
+.sw input:checked + i::after { left: 23px; background: var(--gold-hi); }
+.sw input:focus-visible + i { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
+.sw span { font-size: 14px; line-height: 1.35; color: #e4dcc8; }
+.sw small { display: block; font-size: 11.5px; color: #8a9a8d; }
+
+/* ───── 設定列（下拉、滑桿） ───── */
+.opts { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: flex-end; justify-content: center; margin-bottom: 8px; }
+.opt { display: grid; gap: 4px; font-size: 12.5px; color: #bfae7f; letter-spacing: .08em; min-width: 0; }
+.opt select, .opt input[type=number] { padding: 7px 10px; border-radius: 9px; color: var(--ink); background: rgba(0, 0, 0, .45); border: 1px solid rgba(245, 196, 81, .35); letter-spacing: 0; cursor: pointer; }
+.opt input[type=number] { width: 112px; cursor: text; -webkit-user-select: text; user-select: text; }
+.opt select:focus-visible, .opt input:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 1px; }
+.opt.rng { min-width: 200px; }
+.opt.rng .top { display: flex; justify-content: space-between; letter-spacing: 0; }
+.opt.rng .top b { color: var(--gold-hi); font-variant-numeric: tabular-nums; }
+input[type=range] { width: 100%; accent-color: var(--gold); cursor: pointer; }
+
+/* ───── 籌碼／硬幣小元件 ───── */
+.cc { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; font-family: var(--serif); font-weight: 900; font-size: 16px; line-height: 1; flex: none;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, .5), inset 0 0 0 2px rgba(255, 255, 255, .25); }
+.cc.h { background: radial-gradient(circle at 34% 28%, #fff6c8, #ffd966 22%, #e2a626 62%, #a56d0e); color: #7c4f08; }
+.cc.t { background: radial-gradient(circle at 34% 28%, #fff, #dfe6f2 22%, #a9b4c8 60%, #6f7a90); color: #3e4a63; }
+.cc.pop { animation: pop .3s cubic-bezier(.3, 1.5, .5, 1); }
+@keyframes pop { from { transform: scale(.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+/* ───── 分析區 ───── */
+.sect { margin: 0 0 14px; font-family: var(--serif); font-size: 20px; letter-spacing: .18em; color: var(--gold); display: flex; align-items: center; gap: 14px; }
+.sect::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(245, 196, 81, .5), transparent); }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+.grid2 .wide { grid-column: 1 / -1; }
+.card { padding: 16px 18px 18px; border-radius: 18px; background: linear-gradient(180deg, rgba(28, 24, 20, .86), rgba(14, 12, 12, .86)); border: 1px solid rgba(245, 196, 81, .22); box-shadow: 0 18px 44px rgba(0, 0, 0, .45); min-width: 0; }
+.card h2 { margin: 0 0 4px; font-family: var(--serif); font-size: 16px; letter-spacing: .12em; color: var(--gold); font-weight: 800; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.card .sub { margin: 0 0 12px; font-size: 12.5px; color: #8a8470; line-height: 1.6; }
+.chart { position: relative; height: 300px; }
+.chart.tall { height: 360px; }
+.chart.short { height: 240px; }
+.chart canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font-size: 12px; color: #a39c86; }
+.legend i { display: inline-block; width: 14px; height: 0; border-top: 3px solid; margin-right: 6px; vertical-align: middle; border-radius: 2px; }
+.legend i.dash { border-top-style: dashed; }
+dl.stats { margin: 0; display: grid; gap: 7px; }
+dl.stats > div { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 14px; }
+dl.stats dt { color: #a29b86; }
+dl.stats dd { margin: 0; font-variant-numeric: tabular-nums; color: #efe7d3; text-align: right; }
+dl.stats > .big { margin-top: 4px; padding-top: 10px; border-top: 1px solid rgba(245, 196, 81, .2); font-size: 15px; }
+dl.stats > .big dd { font-family: var(--serif); font-size: 21px; font-weight: 800; }
+.note { margin: 12px 0 0; font-size: 13px; line-height: 1.75; color: #9b9580; }
+.note b { color: #d2c28a; font-weight: 600; }
+.note.big { font-size: 14px; color: #b7b09a; }
+.explain { font-size: 14px; line-height: 1.85; color: #bdb6a0; }
+.explain b { color: var(--gold-hi); font-weight: 600; }
+.explain p { margin: 0 0 10px; }
+.explain p:last-child { margin-bottom: 0; }
+.tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; margin-top: 14px; padding-top: 14px; border-top: 1px dashed rgba(245, 196, 81, .25); }
+.tools .lbl { font-size: 12.5px; color: #bfae7f; letter-spacing: .1em; }
+.tools select { padding: 7px 10px; border-radius: 9px; color: var(--ink); background: rgba(0, 0, 0, .45); border: 1px solid rgba(245, 196, 81, .35); cursor: pointer; }
+
+footer.foot { margin-top: 30px; text-align: center; font-size: 12.5px; color: #6f6a5a; line-height: 1.8; }
+footer.foot code { color: #9b9580; }
+
+@media (max-width: 860px) {
+  .grid2 { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .wrap { padding: 12px 10px 40px; }
+  .felt { padding: 12px 12px 16px; margin: 7px 7px 30px; --d: 150px; }
+  .plates { gap: 7px; grid-template-columns: repeat(2, 1fr); }
+  .back { position: static; display: inline-block; margin-bottom: 4px; }
+  .chart { height: 250px; }
+  .chart.tall { height: 300px; }
+}
