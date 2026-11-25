@@ -31,10 +31,12 @@ tools/build-site.mjs     建置腳本，front matter 欄位說明寫在檔案開
 ```
 index.html                 首頁
 404.html  sitemap.xml  robots.txt
+manifest.webmanifest  sw.js   PWA：Web App Manifest 與 Service Worker（根目錄，手寫、不經建置，見下一節）
 assets/                    全站共用素材
   css/site.css             設計系統：顏色／字型／間距都是 :root 變數，自動跟隨系統深淺色
   js/site.js               捲動進場動畫、Email 組裝（不依賴任何套件）
-  img/                     favicon.svg、icon-32.png、apple-touch-icon.png、og-image.png（分享預覽圖）
+  img/                     favicon.svg、icon-32.png、og-image.png（分享預覽圖）；
+                           icon-192／icon-512／icon-maskable-512／apple-touch-icon（PWA 與主畫面圖示，由 tools/make-pwa-icons.py 產生）
     about/                 大頭照（webp）
     works/                 作品縮圖（webp，960x600）
 main/
@@ -48,6 +50,22 @@ main/
       assets/css/js/img/   遊戲樣式、BJ.js／BJcheat.js、撲克牌（webp，JS 以 ./assets/img/cards/XX.webp 動態引用）
 exam/                      線上考卷系統（自成一格）
 ```
+
+### PWA：可安裝成 App、沉浸式全螢幕
+
+網站可以「加到主畫面」變成像 App 的圖示，開起來沒有網址列。做法沿用 PocketDeck／WorkPulse（`display: fullscreen` + `display_override` 備援、`viewport-fit=cover` + safe-area、網路優先的 Service Worker）。
+
+- **安裝方式**：Android Chrome → 選單 →「安裝應用程式」（或「加到主畫面」）；iOS Safari → 分享 →「加入主畫面」（iOS 一定要用 Safari，Chrome 不行）；桌面 Chrome／Edge → 網址列右邊的安裝圖示。
+- **`manifest.webmanifest`**：`display: "fullscreen"`，`display_override: ["fullscreen","standalone","minimal-ui"]`（不支援全螢幕的環境自動降級）；`start_url`／`scope` 用 `./`（相對於 manifest，所以部署在子路徑也行）；`orientation: any`（實驗室有橫放的頁面）；三個圖示（any 192／512、maskable 512）；長按圖示的捷徑：作品、技術筆記、關於。**捷徑與 start_url 不放 `lab/`、`exam/`**（兩者都是不公開連結的）。
+- **iOS 不看 manifest 的 `display`**，改看 `layout.html` 的 `apple-mobile-web-app-capable` + `status-bar-style: black-translucent`（狀態列透明、白字，頁面延伸到狀態列底下）。
+- **沉浸式與安全區**：`viewport-fit=cover` 讓內容可以畫到瀏海／圓角／Home 橫條底下，所以 `site.css` 補了 `env(safe-area-inset-*)`：頁首 `padding-top`、頁尾 `padding-bottom`、`.wrap` 左右（橫放時瀏海）。一般瀏覽器這些值是 0，沒有影響。
+- **App 模式固定深色**：`site.css` 用 `@media (display-mode: fullscreen|standalone|minimal-ui)` 強制 `color-scheme: dark`，並把「跟隨系統淺色」那段限制成「不是 App 模式」才套用。原因：iOS 狀態列是白字，淺色頁首會看不到字。`site.js` 同時把 `theme-color` meta 固定成深色（兩邊要一致）並加 `html.is-app`。在瀏覽器分頁裡開，仍然跟隨系統。
+- **`sw.js`**（網站根目錄，scope 是整站）：**網路優先**，離線才退回快取。更新一部署就看得到新版（`fetch(..., {cache:'no-cache'})` 繞過 GitHub Pages 預設的 10 分鐘快取）；開過的頁面會自動進快取；離線開沒去過的頁面 → 退回首頁；離線的圖片等資源不亂回首頁。預快取的外殼清單在檔案開頭的 `SHELL`（**清單裡任何一個檔案不存在，Service Worker 就裝不起來**，新增／改名頁面時記得檢查）。
+  - **刻意不攔截**：`exam/`（考卷系統自成一格，不快取）、跨網域請求（Cloudflare 統計）、非 GET、Range 請求、`sitemap.xml`／`robots.txt`／`sw.js`。
+  - **升版**：`CACHE = 'tyl-v1'` 只用來清掉舊快取。改了 `SHELL` 或想強制清空所有人的快取時才升版（`tyl-v2`）。平常改頁面內容不用動它。
+  - **註冊**在 `assets/js/site.js` 最前面（只在 https／localhost 註冊），所以只有走建置的頁面會註冊；`lab/` 與 `exam/` 自己不註冊（但 scope 涵蓋它們，`lab/` 開過會被快取，`exam/` 不會）。
+- **圖示**：`python tools/make-pwa-icons.py`（需要 Pillow）。設計取自 `favicon.svg`（深色底 + 綠色弧線 + T），SVG 弧線用標準公式自己攤平成折線、4 倍超取樣縮小。`icon-192／512` 是圓角（any）；`icon-maskable-512` 與 `apple-touch-icon` 是滿版方形，maskable 的圖案縮到 80% 以落在安全區內。改了 `favicon.svg` 的設計，這支腳本的 `ARCS` 與 T 的座標要一起改。
+- **本機測試**：Service Worker 需要 `localhost` 或 https。用 `python -m http.server` 開 `http://localhost:8000/`，Chrome DevTools → Application 看 Manifest／Service Workers；離線測試是把伺服器關掉再重新整理，開過的頁面還能開就對了。**Claude 桌面版內建的預覽瀏覽器不支援 Service Worker**（連最小的 SW 都註冊失敗），要用真的 Chrome 測。`sw.js` 的行為另外用 Node 假環境（模擬 `caches`／`fetch`／事件）驗證過 21 項。
 
 ### 常見工作
 

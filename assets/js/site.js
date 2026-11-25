@@ -1,5 +1,17 @@
 // 全站共用腳本（無相依套件）
 (() => {
+	// -2. PWA：註冊 Service Worker（根目錄的 sw.js，離線與「加到主畫面」用）。
+	//     只在 https 或 localhost 註冊；file:// 與一般 http 不行，也不需要。
+	if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+		const root = new URL('../../', document.currentScript ? document.currentScript.src : location.href); // 本檔在 assets/js/，往上兩層就是網站根目錄
+		addEventListener('load', () => { navigator.serviceWorker.register(new URL('sw.js', root)).catch(() => { /* 沒有離線功能而已 */ }); });
+	}
+	// 裝成 App（全螢幕／獨立視窗）時：標記 html.is-app，並把網址列／標題列顏色固定成深色（CSS 也固定深色，兩邊要一致）
+	if (matchMedia('(display-mode: fullscreen), (display-mode: standalone), (display-mode: minimal-ui)').matches || navigator.standalone === true) {
+		document.documentElement.classList.add('is-app');
+		document.querySelectorAll('meta[name="theme-color"]').forEach((m) => { m.setAttribute('content', '#0c0f0e'); m.removeAttribute('media'); });
+	}
+
 	// -1. 不給右鍵、複製、選取、拖曳（圖片也不能另存）；輸入欄位例外，才能輸入與貼上。
 	//     這只能擋一般操作，擋不了檢視原始碼或截圖。
 	const inField = (e) => e.target instanceof Element && !!e.target.closest('input, textarea, select');
