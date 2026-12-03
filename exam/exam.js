@@ -225,10 +225,13 @@
           )))
       : h('p', { class: 'status', text: '目前還沒有考卷。' });
 
+    const title = h('h1', { text: '線上考卷' });
+    secretTapper(title, 5, 3000, () => { setTeacher(!isTeacher()); route(); });
     app.replaceChildren(
       h('header', { class: 'home-head' },
-        h('h1', { text: '線上考卷' }),
-        h('p', { text: '選一份考卷開始作答。交卷後會馬上看到分數、錯題與每題解析。' })
+        title,
+        h('p', { text: '選一份考卷開始作答。交卷後會馬上看到分數、錯題與每題解析。' }),
+        isTeacher() ? h('p', { class: 'teacher-tag', text: '教師模式已開啟：點進考卷直接看全部解析（標題連點 5 下可關閉）' }) : null
       ),
       list,
       schedule,
@@ -245,16 +248,19 @@
 
   // 題型：single 一般選擇（可含兩個空格、對話）／cloze 短文多空／reading 閱讀題組／spell 拼字
   // 預設是否打亂題序：只有 single 與 spell 會打亂；cloze 的空格與題號綁定、reading 依文章順序，不打亂
+  // 2026-12-03 起題序預設固定（每個人、老師的畫面題號都一樣，講題才對得上）；
+  // 考卷 JSON 寫 "shuffleQuestions": true 才會在 single／spell 大題內打亂，section 的 shuffle 可再個別覆寫
   const SHUFFLE_DEFAULT = { single: true, spell: true, cloze: false, reading: false };
 
   // 舊格式（只有 questions）視為單一區、不顯示區標題、每題 1 分
   function normalize(exam) {
     if (Array.isArray(exam.sections)) return { sections: exam.sections, legacy: false };
-    return { sections: [{ title: null, type: 'single', points: 1, shuffle: true, questions: exam.questions }], legacy: true };
+    return { sections: [{ title: null, type: 'single', points: 1, questions: exam.questions }], legacy: true };
   }
 
   // snap：從本機存檔還原時帶入（題序、選項順序、答案、作答時間），沒有就是全新作答
-  function buildState(exam, id, snap) {
+  // fixed：教師總覽用，一律原始題序、原始選項順序
+  function buildState(exam, id, snap, fixed = false) {
     const { sections, legacy } = normalize(exam);
     const items = [];
     const secs = sections.map((sec, si) => {
@@ -262,7 +268,7 @@
       const points = sec.points || 1;
       let order = sec.questions.map((_, i) => i);
       if (snap) order = snap.order[si];
-      else if (type !== 'cloze' && (sec.shuffle ?? SHUFFLE_DEFAULT[type])) shuffle(order);
+      else if (!fixed && type !== 'cloze' && (sec.shuffle ?? (exam.shuffleQuestions ? SHUFFLE_DEFAULT[type] : false))) shuffle(order);
       const secObj = { sec, type, points, items: [] };
       for (const qi of order) {
         const q = sec.questions[qi];
@@ -271,7 +277,7 @@
           it.typed = snap ? snap.ans[it.n - 1] : '';
         } else {
           const optOrder = snap ? snap.opt[it.n - 1].slice() : [0, 1, 2, 3];
-          if (!snap && exam.shuffleOptions) shuffle(optOrder);
+          if (!snap && !fixed && exam.shuffleOptions) shuffle(optOrder);
           it.optOrder = optOrder;
           it.correct = optOrder.indexOf(q.answer);
           it.picked = snap ? snap.ans[it.n - 1] : null;
@@ -283,7 +289,7 @@
     });
     // stats：作答時間與「離開頁面」紀錄，交卷後顯示在成績單上
     const stats = { start: Date.now(), end: null, leaves: 0, awayMs: 0 };
-    const state = { id, sig: examSig(exam), exam, legacy, secs, items, submitted: false, restored: !!snap, stats };
+    const state = { id, sig: examSig(exam), exam, legacy, secs, items, submitted: false, restored: !!snap, stats, teacher: false };
     if (snap) {
       // 還原時：作答時間接續（不含關掉的空窗），但「中斷」本身算一次離開頁面
       stats.start = Date.now() - snap.elapsed;
@@ -291,6 +297,30 @@
       stats.awayMs = snap.awayMs + Math.max(0, Date.now() - snap.savedAt);
     }
     return state;
+  }
+
+  /* ---------- 教師模式（隱藏功能） ---------- */
+
+  // 首頁標題連點 5 下（3 秒內）開關。開著時，點進任何考卷都直接看「全部解析」：原始題序、每題正解＋中譯＋解析，
+  // 不用先作答。旗標只存在這台裝置的 localStorage，不影響學生；純前端，不是安全機制（答案本來就只是 base64）。
+  const TEACHER_KEY = 'tyl-exam-teacher';
+  let teacherMem = false;
+  const isTeacher = () => {
+    try { return teacherMem || localStorage.getItem(TEACHER_KEY) === '1'; } catch (e) { return teacherMem; }
+  };
+  function setTeacher(on) {
+    teacherMem = on;
+    try { if (on) localStorage.setItem(TEACHER_KEY, '1'); else localStorage.removeItem(TEACHER_KEY); } catch (e) { /* 存不了就只有這次有效 */ }
+  }
+  function secretTapper(el, times, ms, fn) {
+    let n = 0, t0 = 0;
+    el.addEventListener('click', () => {
+      const now = Date.now();
+      if (now - t0 > ms) n = 0;
+      if (n === 0) t0 = now;
+      if (++n >= times) { n = 0; fn(); }
+    });
+    el.style.touchAction = 'manipulation'; // 手機連點不要觸發雙擊縮放
   }
 
   /* ---------- 作答進度：存在這台裝置的瀏覽器（localStorage），不上傳 ---------- */
@@ -397,14 +427,15 @@
   function questionEl(state, it, hooks) {
     const { q, n } = it;
     const sub = state.submitted;
-    const right = sub && isRight(it);
+    const teach = !!state.teacher; // 教師總覽：只顯示正解與解析，不判對錯
+    const right = sub && !teach && isRight(it);
     let card = null;
 
     const head = h('div', { class: 'q-head' },
       h('span', { class: 'qnum', text: `第 ${n} 題` }),
       q.category ? h('span', { class: 'tag', text: q.category }) : null,
       !state.legacy && it.points > 1 ? h('span', { class: 'tag', text: `${it.points} 分` }) : null,
-      sub ? h('span', { class: right ? 'badge ok' : 'badge bad', text: right ? '✓ 答對' : '✗ 答錯' }) : null
+      sub && !teach ? h('span', { class: right ? 'badge ok' : 'badge bad', text: right ? '✓ 答對' : '✗ 答錯' }) : null
     );
 
     let stem = null;
@@ -419,8 +450,9 @@
         'aria-label': `第 ${n} 題：拼出單字`, disabled: sub
       });
       spellInput.size = Math.max(7, Math.ceil((q.hint || spellHint(q.answer)).length / 2) + 1);
-      spellInput.value = it.typed;
-      if (sub) spellInput.classList.add(right ? 'is-ok' : 'is-no');
+      spellInput.value = teach ? q.answer : it.typed;
+      if (sub && !teach) spellInput.classList.add(right ? 'is-ok' : 'is-no');
+      else if (teach) spellInput.classList.add('is-ok');
       else {
         spellInput.addEventListener('input', () => {
           it.typed = spellInput.value;
@@ -487,7 +519,7 @@
             it.type === 'spell'
               ? [
                   h('div', null, h('dt', { text: '正確答案' }), h('dd', { text: q.answer })),
-                  h('div', null, h('dt', { text: '你的答案' }), h('dd', { text: it.typed.trim() || '（沒有作答）' }))
+                  teach ? null : h('div', null, h('dt', { text: '你的答案' }), h('dd', { text: it.typed.trim() || '（沒有作答）' }))
                 ]
               : h('div', null, h('dt', { text: '正確答案' }),
                   h('dd', { text: `${LETTERS[it.correct]}. ${optText(it, it.correct)}` })),
@@ -497,7 +529,7 @@
       : null;
 
     card = h('article', {
-      class: 'q t-' + it.type + (sub ? (right ? ' is-right' : ' is-wrong') : '') + (answered(it) && !sub ? ' answered' : ''),
+      class: 'q t-' + it.type + (sub && !teach ? (right ? ' is-right' : ' is-wrong') : '') + (answered(it) && !sub ? ' answered' : ''),
       id: `q-${n}`,
       tabindex: '-1'
     }, head, stem, opts, explain);
@@ -689,6 +721,20 @@
         warnEl.hidden = false;
         warnEl.textContent = `已還原上次的作答。⚠ ${awayText(state.stats)}，會記錄在成績單上`;
       }
+    } else if (state.teacher) {
+      const bar = h('section', { class: 'teacher-bar', 'aria-label': '教師模式' },
+        h('strong', { text: '教師模式｜全部解析' }),
+        h('p', { text: '原始題序，每題直接顯示正確答案、中譯與重點解析。題序固定時，與學生畫面的題號一致。' }),
+        h('div', { class: 'chips' }, items.map((it) => h('button', {
+          type: 'button', class: 'chip todo', 'aria-label': `跳到第 ${it.n} 題`, onclick: () => jumpTo(it.n), text: String(it.n)
+        }))),
+        h('div', { class: 'summary-actions' },
+          h('button', { type: 'button', class: 'btn', text: '以學生身分作答', onclick: () => openAsStudent(exam, state.id) }),
+          h('button', { type: 'button', class: 'btn', text: '關閉教師模式', onclick: () => { setTeacher(false); route(); } })
+        )
+      );
+      app.replaceChildren(back, head, bar, list, h('div', { class: 'end-actions' }, h('a', { class: 'btn', href: '#/', text: '考卷列表' })));
+      window.scrollTo(0, 0);
     } else {
       const summary = summaryEl(state, {
         redo,
@@ -717,6 +763,18 @@
       return;
     }
     if (token !== routeToken) return;
+    if (isTeacher()) { // 教師總覽：不讀、不寫、不影響學生的作答存檔
+      const st = buildState(exam, id, null, true);
+      st.submitted = true;
+      st.teacher = true;
+      renderExam(st);
+      return;
+    }
+    openAsStudent(exam, id);
+  }
+
+  // 學生流程：有存檔先問接續，否則全新作答（教師模式下也能切過來試做）
+  function openAsStudent(exam, id) {
     const snap = readProgress(id);
     if (snap && !snapFits(snap, exam)) { clearProgress(id); return start(); } // 考卷改過了，舊進度作廢
     if (snap) { showResume(exam, id, snap); return; }

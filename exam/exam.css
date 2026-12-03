@@ -282,3 +282,10 @@ a { color: var(--accent); }
 @media (prefers-reduced-motion: reduce) {
   .meter > div { transition: none; }
 }
+
+/* 教師模式（隱藏功能） */
+.teacher-tag { display: inline-block; margin-top: 10px; padding: 4px 10px; border-radius: 999px; font-size: .85rem; font-weight: 700; background: var(--accent-soft); color: var(--accent); }
+.teacher-bar { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 12px; padding: 16px 16px 14px; margin: 8px 0 18px; }
+.teacher-bar strong { font-size: 1.1rem; }
+.teacher-bar p { color: var(--muted); margin: 6px 0 12px; }
+.teacher-bar .chips { margin-bottom: 14px; }
