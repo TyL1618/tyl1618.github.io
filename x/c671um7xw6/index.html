@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>整理</title>
+<style>
+  :root{
+    --bg:#faf7f4; --card:#ffffff; --ink:#2b2622; --muted:#7a7068; --line:#ece5de;
+    --accent:#b4533c; --accent-soft:#f6e6e0; --quote:#f3efe9;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif;
+    line-height:1.75;font-size:16px}
+  .wrap{max-width:820px;margin:0 auto;padding:40px 20px 80px}
+  header h1{font-size:28px;margin:0 0 6px;letter-spacing:.02em}
+  header p{margin:0;color:var(--muted);font-size:14px}
+
+  .summary{margin:28px 0 8px;background:var(--accent-soft);border:1px solid #ebcfc6;
+    border-radius:14px;padding:22px 24px}
+  .summary h2{margin:0 0 4px;font-size:17px;color:var(--accent)}
+  .summary .when{font-size:13px;color:var(--muted);margin-bottom:12px}
+  .summary ol{margin:0;padding-left:1.3em}
+  .summary li{margin:6px 0}
+  .summary .extra{margin-top:12px;font-size:14px;color:#5a4a44}
+
+  nav{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 0 10px;
+    display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--line);margin-top:24px}
+  nav button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);
+    color:var(--ink);padding:5px 14px;border-radius:999px;cursor:pointer}
+  nav button:hover{border-color:var(--accent)}
+  nav button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+
+  section{margin-top:34px}
+  section h2{font-size:20px;margin:0 0 4px}
+  section .sub{color:var(--muted);font-size:14px;margin:0 0 14px}
+  .item{background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:16px 18px;margin:12px 0}
+  .item h3{margin:0 0 4px;font-size:16px}
+  .item .date{display:inline-block;font-size:12px;color:var(--accent);background:var(--accent-soft);
+    border-radius:6px;padding:0 8px;margin-right:6px;vertical-align:1px}
+  .item p{margin:6px 0 0}
+  blockquote{margin:10px 0 0;padding:9px 14px;background:var(--quote);
+    border-left:3px solid var(--accent);border-radius:0 8px 8px 0;font-size:14.5px;color:#46403a}
+
+  .notes{margin-top:44px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 24px}
+  .notes h2{margin:0 0 8px;font-size:18px}
+  .notes li{margin:8px 0}
+  footer{margin-top:30px;color:var(--muted);font-size:13px}
+  @media print{nav{display:none}.item{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>整理</h1>
+  <p>資料來源:LINE 對話紀錄 2026/10/11 – 12/05 · 只收錄她自己說過的內容,引用皆為原話</p>
+</header>
+
+<div class="summary">
+  <h2>她自己總結的分手原因</h2>
+  <div class="when">2026/12/03 她對你說的</div>
+  <ol>
+    <li>跟他在一起<b>沒有很快樂</b>,因為<b>不能做自己</b></li>
+    <li>講的每句話都<b>要先思考過才能講</b></li>
+    <li>每次不愉快,都要<b>給他時間讓他消化</b></li>
+    <li>在一起後<b>像每天在等他給糖吃的小孩</b>,見面時才有被愛的感覺,其他時候好像單身</li>
+  </ol>
+  <div class="extra">她還說他個性跟她不適合、想法有出入,會逼她說服他,說服不了就代表她說的不對,而且把遊戲看得很重。復合的念頭則被她自己打掉:「感覺他也不想改變,那復合也沒有用。」</div>
+</div>
+
+<nav id="filters">
+  <button class="on" data-f="all">全部</button>
+  <button data-f="s1">吵架與情緒</button>
+  <button data-f="s2">不溝通</button>
+  <button data-f="s3">不關心、不付出</button>
+  <button data-f="s4">同居與未來</button>
+  <button data-f="s5">控制與限制</button>
+  <button data-f="s6">其他</button>
+</nav>
+
+<section data-s="s1">
+  <h2>1. 吵架與情緒處理</h2>
+  <p class="sub">在對話裡出現最多次的一類</p>
+
+  <div class="item">
+    <h3><span class="date">10/14</span>吵架後冷戰、不講話</h3>
+    <p>她說電話裡回他「你不認識」,他就不爽到隔天都不講話。你當時說「又冷暴力」。</p>
+    <blockquote>然後他就不爽到現在都不講話</blockquote>
+  </div>
+
+  <div class="item">
+    <h3><span class="date">10/19</span>心情好就沒事,心情差就找碴</h3>
+    <p>週五睡前吵架,週六他心情好又叫她搬去嘉義。她半開玩笑問他昨晚是不是氣到想分手,他說情緒已經消化完。</p>
+    <blockquote>都是看他心情啦 心情好就沒事 心情不好就找碴</blockquote>
+    <blockquote>還是需要長時間給他消化情緒</blockquote>
+  </div>
+
+  <div class="item">
+    <h3><span class="date">10/22</span>不爽就大聲、不耐煩、講「隨便啦」</h3>
+    <p>為了颱風往哪走吵起來。她說他叫她自己去查,後來一直講「隨便啦」。她要他改掉不爽就大聲的習慣,他說「我也會」,過三分鐘說「沒事了先掛掉」,之後她傳的訊息到隔天都沒回。</p>
+    <blockquote>我不知道他是在不爽 還是自尊心受創 我也不會分辨</blockquote>
+  </div>
+
+  <div class="item">
+    <h3><span class="date">10/13</span>爭論時只輸出、不講理由</h3>
+    <p>吵美光獎金那次,她覺得他說「打發」又說「垃圾老板思維」很難聽,而且他一直認為她邏輯不對、不開心。</p>
+    <blockquote>但他每次跟我争论 也不讲原因说服我 就是一顿输出</blockquote>
+  </div>
+
+  <div class="item">
+    <h3><span class="date">10/19</span>自尊心強、開不起玩笑</h3>
+    <blockquote>但他自尊心極強</blockquote>
+  </div>
+
+  <div class="item">
+    <h3><span class="date">12/03</span>分手時也是已讀不回</h3>
+    <p>她說雖然是和平分手,但他最後已讀不回。她說他前女友問他的時候也是隔了一週或一個月才回。</p>
+    <blockquote>遇到不知道怎麼處理的 乾脆不回 也不說話 就逃避躲起來</blockquote>
+  </div>
+</section>
+
+<section data-s="s2">
+  <h2>2. 不溝通、不分享想法</h2>
+
+  <div class="item">
+    <h3><span class="date">11/19</span>從不講自己的感受和想法</h3>
+    <p>她問他,會變成她在控制他、逼他。只有大爆吵或他快瘋掉時他才肯講。她跟他說過兩三次要多講,他沒做到。</p>
+    <blockquote>因為他從來不提 他的任何感受跟想法讓我知道 當我去問 都會變成我好像在控制他我再逼他</blockquote>
+  </div>
+
+  <div class="item">
+    <h3><span class="date">11/19</span>財務計畫都不主動告訴她</h3>
+    <p>他想借信貸買股票、要買正二,她都是偶然發現或一直逼問才知道。她知道那是他的錢,但在意的是被排除在外。</p>
+    <blockquote>好像他只顧自己往前衝 沒有想要帶上我 沒有把我規畫在他的未來裡 好像在防著我</blockquote>
+    <blockquote>他沒有把我當自己人</blockquote>
+  </div>
+
+  <div class="item">
+    <h3><span class="date">11/19</span>行程、想法沒有第一時間告知</h3>
+    <p>他早上十點就請好隔天的假,下午兩點才通知她。</p>
+    <blockquote>我實際在意的是他所有的想法跟行程沒有在第一時間告訴我</blockquote>
+    <blockquote>但是這樣做我就會感覺有被重視</blockquote>
+  </div>
+
+  <div class="item">
+    <h3><span class="date">10/12</span>對未來「到時候再說」</h3>
+    <p>這條是你 10/12 看她和 ChatGPT 的對話後整理的:他很多未來的事都說到時候再說。</p>
+  </div>
+</section>
+
+<section data-s="s3">
+  <h2>3. 不關心、不付出</h2>
+
+  <div class="item">
+    <h3><span class="date">10/16</span>對她的生活沒興趣、不給意見、不幫忙</h3>
+    <p>看房、找工作他都不給建議,問他都說看她自己。你當時說「女生一直替男生想,男生完全不在乎」,她說同事也問過她為什麼每次都是她。</p>
+    <blockquote>他對我的生活沒有太大的興趣,應該說感覺很有界線吧,他會覺得那是我的事情不是他的事情</blockquote>
+    <blockquote>連那時候他看到我一直在找房子很煩,他也不會說要幫忙找</blockquote>
+  </div>
+
+  <div class="item">
+    <h3><span class="date">10/16</span>訊息回很慢、玩電腦</h3>
+    <blockquote>昨天我男友自己好了對我很熱情 今天他休假 七點半就開始玩電腦 訊息又不太回</blockquote>
+    <blockquote>他根本不想知道也沒興趣 很像我在打擾他玩電腦</blockquote>
+  </div>
+
+  <div class="item">
+    <h3><span class="date">11/20</span>從沒主動提早來找她</h3>
+    <p>他每次都說要先在家洗澡吃飯才來,或說他先到她不在家就拒絕她。</p>
+    <blockquote>因為這一年 他沒有一次主動說要提早來</blockquote>
+  </div>
+
+  <div class="item">
+    <h3><span class="date">12/03</span>遊戲看得太重、沒辦法秒回</h3>
+    <p>10/30 她也提過他每天兩點一線,下班就玩電腦。</p>
+  </div>
+
+  <div class="item">
+    <h3><span class="date">12/03</span>他明明做得到,後來卻不做了</h3>
+    <p>這是她最放不下的一點。</p>
+    <blockquote>還沒在一起前秒回 甚至講電話專心跟我講 視訊也都沒有離開鏡頭 我生氣了給我點外送 我難過了給我轉零用錢哄我 我在耍任性的時候他開著夜車來找我</blockquote>
+    <blockquote>如果他從來沒做過 我還能騙自己他是不會 但他都做過 只是後來不在做了</blockquote>
+  </div>
+
+  <div class="item">
+    <h3><span class="date">12/03</span>只有見面才有被愛的感覺</h3>
+    <blockquote>見到面的時候才有好好被愛著的感覺 其他時候好像單身</blockquote>
+  </div>
+</section>
+
+<section data-s="s4">
+  <h2>4. 同居與未來</h2>
+
+  <div class="item">
+    <h3><span class="date">10/11</span>他不願意搬來台中,也不幫忙負擔</h3>
+    <blockquote>他不願意搬來 他不願意幫我負擔 他就必須接受啊</blockquote>
+    <blockquote>因为如果要走到结婚 他一直不愿意搬上来 我还是得搬下去</blockquote>
+  </div>
+
+  <div class="item">
+    <h3><span class="date">10/12</span>兩邊拉扯、怕浪費時間</h3>
+    <p>她說擔心搬下去兩三年才發現不適合,也說過「如果我住台中,是不是可以直接分手了」。你當時回「早說 分」,又補了一句最後只有她自己清楚。</p>
+  </div>
+
+  <div class="item">
+    <h3><span class="date">12/03</span>覺得他不想改變</h3>
+    <p>有長輩勸她既然愛他,就接受缺點去復合。</p>
+    <blockquote>但我說我就是因為不能接受才提分手的 感覺他也不想改變 那復合也沒有用</blockquote>
+  </div>
+</section>
+
+<section data-s="s5">
+  <h2>5. 控制與限制</h2>
+
+  <div class="item">
+    <h3><span class="date">11/20</span>在一起後才不讓她抽菸</h3>
+    <blockquote>他突然不讓我抽 我已經靠背過很多次 在一起錢就知道我會抽 我也說我之後會戒菸 但不是你明知道我會 還說要跟我在一起 然後再來叫我戒菸</blockquote>
+  </div>
+
+  <div class="item">
+    <h3><span class="date">10/30</span>看不起她的朋友圈、有優越感</h3>
+    <p>他極力反對她那些「壞朋友」。</p>
+    <blockquote>他跟我講這些會有點優越感的感覺 會讓我覺得我配不上他</blockquote>
+  </div>
+
+  <div class="item">
+    <h3><span class="date">11/24</span>不想讓她去公會</h3>
+    <blockquote>他其實不想要我去 連現在這個公會的他也不想讓我去</blockquote>
+  </div>
+
+  <div class="item">
+    <h3><span class="date">11/24</span>拿「決定」當籌碼</h3>
+    <p>聚餐的事,他說這禮拜可能不上來,還說她有考慮去的時候他就做好決定了,但要等她確定要去才肯說是什麼決定。她猜可能是分手、退遊或不出國。</p>
+    <blockquote>也沒有 只是他那個禮拜不爽就會不想來</blockquote>
+    <blockquote>超級靠腰,不知道拿什麼威脅我?</blockquote>
+  </div>
+</section>
+
+<section data-s="s6">
+  <h2>6. 其他</h2>
+
+  <div class="item">
+    <h3><span class="date">10/16</span>吵到不吃不喝</h3>
+    <blockquote>跟男友吵架冷戰常常都會一整天不吃不喝</blockquote>
+  </div>
+
+  <div class="item">
+    <h3><span class="date">11/20</span>早有警訊,但被出國計畫拖著</h3>
+    <blockquote>好想分手 但他說年底要一起出國玩ㄟQQ</blockquote>
+    <blockquote>我半年就發出警訊了誒</blockquote>
+  </div>
+
+  <div class="item">
+    <h3><span class="date">10/16</span>反覆想分又不想分</h3>
+    <blockquote>昨天不想分 今天又想分了</blockquote>
+  </div>
+</section>
+
+<div class="notes">
+  <h2>兩點提醒</h2>
+  <ul>
+    <li><b>抽象、心理層面。</b>11/19 你點出她抱怨的永遠是心理層面的感受,他的優點都是固定幾個正常人類行為。她也承認他「一點都沒錯」,只是她單方面不能接受。(這段是我的觀察,不是她的原話)</li>
+    <li><b>忘記的可能是「累積」。</b>單看每件事都不大(颱風、電風扇、芒果乾),真正的原因是這一年累積下來:不能做自己、要等他消化、被放在他的計畫之外。她現在在過渡期,只記得難過的部分。</li>
+    <li><b>資料缺口。</b>她說曾長篇向 ChatGPT 抱怨過男友,那份只有連結,沒有收進這份記錄。</li>
+  </ul>
+</div>
+
+<footer>此頁內容為私人對話整理,請勿公開轉貼。</footer>
+</div>
+
+<script>
+  const btns = document.querySelectorAll('#filters button');
+  const secs = document.querySelectorAll('section[data-s]');
+  btns.forEach(b => b.addEventListener('click', () => {
+    btns.forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    const f = b.dataset.f;
+    secs.forEach(s => s.style.display = (f === 'all' || s.dataset.s === f) ? '' : 'none');
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  }));
+</script>
+</body>
+</html>
