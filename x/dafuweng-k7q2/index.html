@@ -252,8 +252,8 @@ button{font:inherit;cursor:pointer}
 const N = 36;
 // 順時針，起點在右下角。0=起點；9、18、27 是三個角落（空白格，有設計圖案但沒有獎懲）
 const LAYOUT = ('ST D W f D J D Q f R1 ' +
-                'D Y S D F M D L R2 ' +
-                'f D W K J D Y D R3 ' +
+                'D Y S D F M D L R1 ' +
+                'f D W K J D Y D R1 ' +
                 'S f Q D L F M f').split(' ');
 const TYPES = {
   ST:{kind:'start',  icon:'house',    lb:'起點', sub:'起點／終點', name:'起點／終點'},
@@ -268,9 +268,7 @@ const TYPES = {
   Y: {kind:'penalty',icon:'seal', lb:'崴宇', sub:'懲罰格', who:'崴宇', name:'崴宇懲罰格'},
   L: {kind:'penalty',icon:'seal', lb:'雷雷', sub:'懲罰格', who:'雷雷', name:'雷雷懲罰格'},
   S: {kind:'station',icon:'sign', lb:'駐點', sub:'幫夥伴駐點', name:'幫一位小組以外夥伴駐點'},
-  R1:{kind:'corner', icon:'sofa',     lb:'休息站', sub:'看屋休息', name:'看屋休息站（空白格）'},
-  R2:{kind:'corner', icon:'contract', lb:'簽約', sub:'簽約成交', name:'簽約成交（空白格）'},
-  R3:{kind:'corner', icon:'key',      lb:'交屋', sub:'鑰匙交屋', name:'鑰匙交屋（空白格）'}
+  R1:{kind:'corner', icon:'sofa',     lb:'休息站', sub:'看屋休息', name:'看屋休息站（空白格）'}
 };
 const COUNT = {};
 LAYOUT.forEach(c => COUNT[c] = (COUNT[c] || 0) + 1);
@@ -355,7 +353,7 @@ function buildBoard(){
   });
   $('#sky').innerHTML = s;
   // 圖例
-  const order = ['D','f','F','K','W','J','M','Q','Y','L','S','R1','R2','R3'];
+  const order = ['D','f','F','K','W','J','M','Q','Y','L','S','R1'];
   $('#legend').innerHTML = order.map(c => `<div>${ic(TYPES[c].icon, '')}<span>${esc(TYPES[c].name.replace('（空白格）', ''))}</span><b>${COUNT[c]}</b></div>`).join('');
 }
 
@@ -566,7 +564,7 @@ function openRules(){
     <li><b>獎勵格</b>：百元飲料一杯 ×${COUNT.D}、油資補貼 $200 ×${COUNT.f}、油資補貼 $500 ×${COUNT.F}、591 補貼 $1,000 ×${COUNT.K}。</li>
     <li><b>懲罰格</b>：緯樺、小潔、名渲、小塊、崴宇、雷雷各 2 格。停到誰的格子，就由那位夥伴現場指定懲罰（想不到可以按「抽一個」）。</li>
     <li><b>駐點格</b> ×${COUNT.S}：幫一位小組以外的夥伴駐點一次。</li>
-    <li>三個角落（休息站、簽約、交屋）是空白格，沒有獎懲。</li>
+    <li>三個角落都是「看屋休息站」，是空白格，沒有獎懲。</li>
     <li>全員抵達終點後結算：依獎勵價值排名，可以一鍵複製成績貼到群組。</li>
     <li>遊戲會自動存檔，不小心關掉網頁，再打開就能繼續。</li></ol>
     <div class="btns"><button class="btn sm" id="rulesOk">知道了</button></div>`;
