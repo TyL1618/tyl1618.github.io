@@ -50,6 +50,7 @@ button{font:inherit;cursor:pointer}
 .cell.penalty{--cbg:#fbe6e1;--acc:var(--red)}
 .cell.station{--cbg:#fdf1d4;--acc:var(--amber)}
 .cell.corner{--cbg:#dde9f4;--acc:var(--blue)}
+.cell.back{--cbg:#efe3f7;--acc:#7b3fa0}
 .cell.start{--cbg:#fff0b8;--acc:#b8860b}
 .cell.land{animation:landp .9s ease-out 2}
 @keyframes landp{0%{box-shadow:inset 0 0 0 0 rgba(232,116,44,.0)}40%{box-shadow:inset 0 0 0 4px var(--orange)}100%{box-shadow:inset 0 3px 0 var(--acc,transparent)}}
@@ -116,6 +117,7 @@ button{font:inherit;cursor:pointer}
 .ev{--accent:var(--blue)}
 .ev.reward{--accent:var(--green)} .ev.penalty{--accent:var(--red)} .ev.station{--accent:var(--amber)}
 .ev.finish,.ev.lap{--accent:#b8860b}
+.ev.back{--accent:#7b3fa0}
 .ev .big{width:104px;height:104px;margin:0 auto 4px}
 .ev .tag{display:inline-block;padding:1px 14px;border-radius:999px;font-size:12px;font-weight:800;color:#fff;background:var(--accent);letter-spacing:.1em}
 .ev h2{margin:8px 0 4px;font-size:25px;color:var(--accent)}
@@ -199,6 +201,11 @@ button{font:inherit;cursor:pointer}
     <path d="M10 38v5M38 38v5" stroke="#7a4a1e" stroke-width="3" stroke-linecap="round"/>
     <path d="M36 4c-3 2-3 5 0 6" stroke="#2f9e6e" stroke-width="2.2" fill="none" stroke-linecap="round"/>
   </symbol>
+  <symbol id="i-back" viewBox="0 0 48 48">
+    <rect x="4" y="4" width="40" height="40" rx="10" fill="#7b3fa0"/>
+    <path d="M35 35H19a10 10 0 0 1 0-20h9" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon points="26,6 40,15 26,24" fill="#fff"/>
+  </symbol>
   <symbol id="i-contract" viewBox="0 0 48 48">
     <rect x="8" y="4" width="29" height="39" rx="3" fill="#fff" stroke="#173a52" stroke-width="2.6"/>
     <path d="M14 13h17M14 19h17M14 25h11" stroke="#9fb3c2" stroke-width="2.4" stroke-linecap="round"/>
@@ -250,10 +257,10 @@ button{font:inherit;cursor:pointer}
 
 /* ================= 棋盤資料 ================= */
 const N = 36;
-// 順時針，起點在右下角。0=起點；9、18、27 是三個角落（空白格，有設計圖案但沒有獎懲）
+// 順時針，起點在右下角。0=起點；9、18 是休息站（空白格）；27（右上角）是「回到原點」
 const LAYOUT = ('ST D W f D J D Q f R1 ' +
                 'D Y S D F M D L R1 ' +
-                'f D W K J D Y D R1 ' +
+                'f D W K J D Y D BK ' +
                 'S f Q D L F M f').split(' ');
 const TYPES = {
   ST:{kind:'start',  icon:'house',    lb:'起點', sub:'起點／終點', name:'起點／終點'},
@@ -268,6 +275,7 @@ const TYPES = {
   Y: {kind:'penalty',icon:'seal', lb:'崴宇', sub:'懲罰格', who:'崴宇', name:'崴宇懲罰格'},
   L: {kind:'penalty',icon:'seal', lb:'雷雷', sub:'懲罰格', who:'雷雷', name:'雷雷懲罰格'},
   S: {kind:'station',icon:'sign', lb:'駐點', sub:'幫夥伴駐點', name:'幫一位小組以外夥伴駐點'},
+  BK:{kind:'back',   icon:'back',     lb:'回原點', sub:'送回起點', name:'回到原點'},
   R1:{kind:'corner', icon:'sofa',     lb:'休息站', sub:'看屋休息', name:'看屋休息站（空白格）'}
 };
 const COUNT = {};
@@ -353,7 +361,7 @@ function buildBoard(){
   });
   $('#sky').innerHTML = s;
   // 圖例
-  const order = ['D','f','F','K','W','J','M','Q','Y','L','S','R1'];
+  const order = ['D','f','F','K','W','J','M','Q','Y','L','S','BK','R1'];
   $('#legend').innerHTML = order.map(c => `<div>${ic(TYPES[c].icon, '')}<span>${esc(TYPES[c].name.replace('（空白格）', ''))}</span><b>${COUNT[c]}</b></div>`).join('');
 }
 
@@ -466,6 +474,9 @@ function makeEvent(p, cell, finished){
     p.station++;
     return { kind:'station', icon:'sign', tag:'任務', title:'幫小組以外的夥伴駐點', text:`請 ${p.name} 找一位「小組以外」的夥伴，幫他（她）駐點一次！` };
   }
+  if (t.kind === 'back') {
+    return { kind:'back', icon:'back', tag:'陷阱', title:'回到原點！', text:`${p.name} 被送回起點，這一圈的進度歸零（已跑完的圈數保留）。` };
+  }
   if (t.kind === 'start') return { kind:'lap', icon:'house', tag:'起點', title:'回到起點', text:pick(FLAV.lap) };
   return { kind:'corner', icon:t.icon, tag:'空白格', title:t.name.replace('（空白格）', ''), text:pick(FLAV.corner) };
 }
@@ -489,6 +500,11 @@ function showEvent(){
 function ack(){
   if (!S.pending) return;
   $('#modal').hidden = true;
+  if (S.pending.ev.kind === 'back') {
+    const bp = S.players[S.pending.pid];
+    bp.steps = Math.floor(bp.steps / N) * N; vis[bp.id] = 0;
+    log(`${bp.name} 被送回起點！`);
+  }
   S.pending = null;
   if (S.players.every(x => x.done)) { S.over = true; save(); renderAll(); showFinal(); return; }
   do { S.turn = (S.turn + 1) % S.players.length; if (S.turn === 0) S.round++; } while (S.players[S.turn].done);
@@ -564,7 +580,7 @@ function openRules(){
     <li><b>獎勵格</b>：百元飲料一杯 ×${COUNT.D}、油資補貼 $200 ×${COUNT.f}、油資補貼 $500 ×${COUNT.F}、591 補貼 $1,000 ×${COUNT.K}。</li>
     <li><b>懲罰格</b>：緯樺、小潔、名渲、小塊、崴宇、雷雷各 2 格。停到誰的格子，就由那位夥伴現場指定懲罰（想不到可以按「抽一個」）。</li>
     <li><b>駐點格</b> ×${COUNT.S}：幫一位小組以外的夥伴駐點一次。</li>
-    <li>三個角落都是「看屋休息站」，是空白格，沒有獎懲。</li>
+    <li><b>休息站</b>（左下、左上角）是空白格，沒有獎懲。<b>右上角「回到原點」</b>：停到這格會被送回起點，這一圈的進度歸零（已跑完的圈數保留）。</li>
     <li>全員抵達終點後結算：依獎勵價值排名，可以一鍵複製成績貼到群組。</li>
     <li>遊戲會自動存檔，不小心關掉網頁，再打開就能繼續。</li></ol>
     <div class="btns"><button class="btn sm" id="rulesOk">知道了</button></div>`;
