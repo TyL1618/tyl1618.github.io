@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="theme-color" content="#173a52">
+<meta property="og:title" content="房仲大富翁">
+<meta property="og:description" content="房仲版大富翁，打開網頁就能玩！">
+<title>房仲大富翁</title>
+<style>
+:root{
+  --navy:#173a52; --ink:#1f2a33; --muted:#6b7a86; --paper:#fffdf7; --line:#d9ccae;
+  --green:#2f9e6e; --red:#c8412f; --amber:#d98a0b; --blue:#2c6db5; --orange:#e8742c;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif;
+  background:linear-gradient(160deg,#e6efed,#f6f1e6);color:var(--ink);
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;line-height:1.5}
+button{font:inherit;cursor:pointer}
+[hidden]{display:none!important}
+
+.top{display:flex;align-items:center;gap:8px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));
+  background:var(--navy);color:#fff}
+.top h1{font-size:18px;margin:0;flex:1;letter-spacing:.08em;display:flex;align-items:center;gap:8px}
+.top h1 svg{width:26px;height:26px}
+.tbtn{border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff;border-radius:8px;padding:4px 12px;font-size:14px}
+.tbtn:hover{background:rgba(255,255,255,.14)}
+
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:14px;align-items:start;max-width:1320px;margin:0 auto}
+@media (max-width:900px){.stage{grid-template-columns:1fr;padding:10px}}
+.board-wrap{display:flex;justify-content:center}
+
+/* ===== 棋盤 ===== */
+.board{width:min(100%,calc(100vh - 84px));aspect-ratio:1;display:grid;
+  grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(10,1fr);
+  background:var(--paper);border:3px solid var(--navy);border-radius:14px;overflow:hidden;
+  box-shadow:0 8px 28px rgba(23,58,82,.25);container-type:inline-size}
+@supports (height:100dvh){.board{width:min(100%,calc(100dvh - 84px))}}
+.cell{grid-row:var(--r);grid-column:var(--c);position:relative;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:.15em;min-width:0;min-height:0;padding:3% 1%;
+  text-align:center;line-height:1.1;cursor:pointer;background:var(--cbg,#fff);
+  border:.5px solid rgba(23,58,82,.2);box-shadow:inset 0 3px 0 var(--acc,transparent)}
+.cell .ic{width:50%;height:auto;flex:0 0 auto;max-height:52%}
+.cell .lb{font-weight:800;font-size:max(9px,1.9cqw);white-space:nowrap;color:var(--acc,var(--ink))}
+.cell .sub{display:none;font-size:1.4cqw;color:var(--muted);white-space:nowrap}
+@container (min-width:520px){.cell .sub{display:block}}
+.cell.reward{--cbg:#e6f5ec;--acc:var(--green)}
+.cell.penalty{--cbg:#fbe6e1;--acc:var(--red)}
+.cell.station{--cbg:#fdf1d4;--acc:var(--amber)}
+.cell.corner{--cbg:#dde9f4;--acc:var(--blue)}
+.cell.start{--cbg:#fff0b8;--acc:#b8860b}
+.cell.land{animation:landp .9s ease-out 2}
+@keyframes landp{0%{box-shadow:inset 0 0 0 0 rgba(232,116,44,.0)}40%{box-shadow:inset 0 0 0 4px var(--orange)}100%{box-shadow:inset 0 3px 0 var(--acc,transparent)}}
+.toks{position:absolute;left:0;right:0;bottom:1px;display:flex;flex-wrap:wrap;justify-content:center;gap:1px;pointer-events:none;padding:0 1px}
+.tok{width:max(11px,2.6cqw);height:max(11px,2.6cqw);border-radius:50%;border:1.5px solid #fff;
+  box-shadow:0 1px 3px rgba(0,0,0,.45);color:#fff;font-size:max(7px,1.6cqw);font-weight:800;
+  display:flex;align-items:center;justify-content:center;line-height:1}
+.tok.cur{animation:hop .5s ease-in-out infinite alternate}
+@keyframes hop{to{transform:translateY(-22%)}}
+
+.center{grid-area:2/2/10/10;position:relative;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:1.8cqw;background:linear-gradient(#f4fbf7,#e3efeb);overflow:hidden;
+  text-align:center;padding:1.5cqw}
+.sky{position:absolute;left:0;right:0;bottom:0;width:100%;height:46%;pointer-events:none}
+.center>*:not(.sky){position:relative;z-index:1}
+.logo{font-size:max(18px,6.4cqw);font-weight:900;color:var(--navy);letter-spacing:.12em;line-height:1.1}
+.logo small{display:block;font-size:max(9px,1.9cqw);font-weight:600;color:var(--muted);letter-spacing:.3em;margin-top:.3em}
+.turn{display:flex;align-items:center;gap:.6em;font-size:max(13px,3.3cqw);font-weight:700;
+  background:rgba(255,255,255,.85);border-radius:999px;padding:.2em .9em;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.turn .dot{width:1em;height:1em;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.dice{display:flex;gap:2cqw;min-height:10.5cqw}
+.die{width:max(34px,10cqw);height:max(34px,10cqw);filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+.die.roll{animation:shake .14s linear infinite}
+@keyframes shake{0%{transform:rotate(-8deg) translateY(0)}50%{transform:rotate(8deg) translateY(-6%)}100%{transform:rotate(-8deg) translateY(0)}}
+.btn{border:0;background:var(--orange);color:#fff;font-weight:800;border-radius:999px;padding:.55em 1.8em;
+  font-size:max(14px,3.5cqw);box-shadow:0 3px 0 #b3581c;letter-spacing:.1em}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #b3581c}
+.btn:disabled{opacity:.45;cursor:default;transform:none}
+.btn.ghost{background:#fff;color:var(--navy);border:2px solid var(--navy);box-shadow:none}
+.btn.sm{font-size:15px;padding:.45em 1.3em}
+.hint{font-size:max(10px,2.6cqw);color:#44525d;min-height:1.4em}
+
+/* ===== 側欄 ===== */
+.side{display:flex;flex-direction:column;gap:12px}
+.panel{background:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 2px 10px rgba(23,58,82,.12)}
+.panel h3{margin:0 0 8px;font-size:14px;color:var(--navy);letter-spacing:.06em}
+.pl{padding:8px 10px;border-radius:10px;border:2px solid transparent;margin-bottom:6px;background:#f6f8f8}
+.pl.cur{border-color:var(--orange);background:#fff6ee}
+.pl.done{opacity:.8}
+.pl .row{display:flex;align-items:center;gap:6px;font-weight:700}
+.pl .dot{width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.3);flex:0 0 auto}
+.pl .lap{margin-left:auto;font-size:12px;color:var(--muted);font-weight:500}
+.bar{height:5px;background:#dfe6e8;border-radius:3px;margin:5px 0;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--green)}
+.chips{display:flex;flex-wrap:wrap;gap:4px;font-size:12px}
+.chip{padding:1px 8px;border-radius:999px;background:#e6f5ec;color:#1e6b49}
+.chip.bad{background:#fbe6e1;color:#9c3020}
+.chip.warn{background:#fdf1d4;color:#8a5a00}
+.chip.val{background:var(--navy);color:#fff}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:13px}
+.legend div{display:flex;align-items:center;gap:6px}
+.legend svg{width:20px;height:20px;flex:0 0 auto}
+.legend b{margin-left:auto;color:var(--muted);font-weight:600}
+#log{margin:0;padding:0;list-style:none;font-size:13px;max-height:170px;overflow:auto}
+#log li{padding:3px 0;border-bottom:1px dashed #e1e6e8}
+#log li:first-child{font-weight:700}
+
+/* ===== 彈窗 ===== */
+.ov{position:fixed;inset:0;background:rgba(15,30,40,.58);display:flex;align-items:center;justify-content:center;
+  padding:16px;z-index:50;overflow:auto}
+.card{background:#fff;border-radius:20px;max-width:440px;width:100%;padding:22px 22px 20px;text-align:center;
+  box-shadow:0 14px 50px rgba(0,0,0,.4);animation:pop .28s cubic-bezier(.2,1.4,.4,1);max-height:100%;overflow:auto}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+.ev{--accent:var(--blue)}
+.ev.reward{--accent:var(--green)} .ev.penalty{--accent:var(--red)} .ev.station{--accent:var(--amber)}
+.ev.finish,.ev.lap{--accent:#b8860b}
+.ev .big{width:104px;height:104px;margin:0 auto 4px}
+.ev .tag{display:inline-block;padding:1px 14px;border-radius:999px;font-size:12px;font-weight:800;color:#fff;background:var(--accent);letter-spacing:.1em}
+.ev h2{margin:8px 0 4px;font-size:25px;color:var(--accent)}
+.ev p{margin:4px 0;font-size:16px}
+.ev .sugg{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#fbe6e1;color:#7b2a1e;font-weight:700;font-size:15px}
+.btns{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.card h2.plain{margin:0 0 10px;color:var(--navy);font-size:22px}
+.setup{text-align:left}
+.setup .prow{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.setup .prow .dot{width:16px;height:16px;border-radius:50%;flex:0 0 auto;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.3)}
+.setup input[type=text]{flex:1;min-width:0;font:inherit;padding:6px 10px;border:1.5px solid #c9d3d8;border-radius:8px}
+.setup .x{border:0;background:#eef1f2;border-radius:8px;width:32px;height:32px;font-size:18px;color:#7a8890}
+.setup .opt{display:flex;align-items:center;gap:8px;margin:10px 0 0;flex-wrap:wrap}
+.seg{display:inline-flex;border:1.5px solid var(--navy);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:4px 14px;color:var(--navy)}
+.seg button.on{background:var(--navy);color:#fff}
+.mini{border:1.5px solid #c9d3d8;background:#fff;border-radius:8px;padding:4px 12px;font-size:14px;color:var(--navy)}
+.rules{text-align:left;font-size:15px}
+.rules h2{text-align:center}
+.rules ol{padding-left:1.3em;margin:0}
+.rules li{margin:6px 0}
+.rank{text-align:left;margin:8px 0}
+.rank .r{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:10px;background:#f4f7f7;margin-bottom:6px}
+.rank .r:first-child{background:#fff3c4}
+.rank .no{font-size:20px;font-weight:900;width:1.6em;flex:0 0 auto}
+.rank .nm{font-weight:800}
+.rank .ds{font-size:13px;color:#4c5a64}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(23,58,82,.95);
+  color:#fff;padding:8px 16px;border-radius:999px;font-size:14px;z-index:60;max-width:90vw;text-align:center}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:70}
+@media (prefers-reduced-motion:reduce){.tok.cur,.die.roll,.cell.land{animation:none}}
+</style>
+</head>
+<body>
+
+<!-- ===== SVG 圖庫 ===== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+  <symbol id="i-cup" viewBox="0 0 48 48">
+    <polygon points="12,14 36,14 32.5,43 15.5,43" fill="#fff" stroke="#2f9e6e" stroke-width="2.5" stroke-linejoin="round"/>
+    <polygon points="13.3,25 34.7,25 32.5,43 15.5,43" fill="#8fdcb4"/>
+    <rect x="9.5" y="8.5" width="29" height="6.5" rx="3" fill="#2f9e6e"/>
+    <path d="M28 8.5l3.5-6.5h5" stroke="#e8742c" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="20" cy="37" r="2.4" fill="#4a3322"/><circle cx="26.5" cy="39" r="2.4" fill="#4a3322"/><circle cx="29" cy="33" r="2.4" fill="#4a3322"/>
+  </symbol>
+  <symbol id="i-pump" viewBox="0 0 48 48">
+    <rect x="9" y="6" width="23" height="36" rx="3.5" fill="#e8742c"/>
+    <rect x="13" y="10" width="15" height="11" rx="2" fill="#fff"/>
+    <path d="M15 17h11" stroke="#2f9e6e" stroke-width="2.5" stroke-linecap="round"/>
+    <rect x="5" y="41" width="31" height="5" rx="2.5" fill="#7a4a1e"/>
+    <path d="M32 16h3.5a3 3 0 0 1 3 3v13a2.7 2.7 0 0 0 5.4 0V19l-4-5" stroke="#3a3a3a" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-tag591" viewBox="0 0 48 48">
+    <rect x="3" y="10" width="42" height="29" rx="7" fill="#2c6db5"/>
+    <text x="24" y="31" text-anchor="middle" font-size="17" font-weight="900" fill="#fff" font-family="Arial,Helvetica,sans-serif">591</text>
+    <circle cx="39" cy="11" r="8" fill="#f5c400" stroke="#fff" stroke-width="2"/>
+    <text x="39" y="15.5" text-anchor="middle" font-size="12" font-weight="900" fill="#8a5a00" font-family="Arial,Helvetica,sans-serif">$</text>
+  </symbol>
+  <symbol id="i-seal" viewBox="0 0 48 48">
+    <g transform="rotate(-8 24 24)">
+      <rect x="5" y="5" width="38" height="38" rx="8" fill="#fbe6e1" stroke="#c8412f" stroke-width="3"/>
+      <text x="24" y="35" text-anchor="middle" font-size="27" font-weight="900" fill="#c8412f" font-family="'Noto Serif TC','PMingLiU','Microsoft JhengHei',serif">罰</text>
+    </g>
+  </symbol>
+  <symbol id="i-sign" viewBox="0 0 48 48">
+    <path d="M15 28l-5 17M33 28l5 17" stroke="#7a4a1e" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M13 38h22" stroke="#7a4a1e" stroke-width="2.4" stroke-linecap="round"/>
+    <rect x="5" y="5" width="38" height="24" rx="4" fill="#fff6dc" stroke="#d98a0b" stroke-width="2.8"/>
+    <text x="24" y="23" text-anchor="middle" font-size="14" font-weight="900" fill="#b86e00" font-family="'Microsoft JhengHei','Noto Sans TC',sans-serif">駐點</text>
+  </symbol>
+  <symbol id="i-house" viewBox="0 0 48 48">
+    <path d="M24 3v8" stroke="#7a4a1e" stroke-width="2.2"/><path d="M24 3l9 3-9 3z" fill="#e8742c"/>
+    <rect x="9" y="23" width="30" height="21" fill="#fffaf0" stroke="#173a52" stroke-width="2.6"/>
+    <polygon points="4,25 24,9 44,25" fill="#c8412f" stroke="#8c2a1d" stroke-width="2" stroke-linejoin="round"/>
+    <rect x="20" y="31" width="9" height="13" fill="#e8742c"/><rect x="12" y="28" width="6" height="6" fill="#9fd0ee"/><rect x="31" y="28" width="5" height="6" fill="#9fd0ee"/>
+  </symbol>
+  <symbol id="i-sofa" viewBox="0 0 48 48">
+    <rect x="9" y="11" width="30" height="17" rx="6" fill="#8fb4d6"/>
+    <rect x="4" y="21" width="9" height="17" rx="4" fill="#5b8db8"/><rect x="35" y="21" width="9" height="17" rx="4" fill="#5b8db8"/>
+    <rect x="11" y="25" width="26" height="12" rx="4" fill="#6f9fc9"/>
+    <path d="M10 38v5M38 38v5" stroke="#7a4a1e" stroke-width="3" stroke-linecap="round"/>
+    <path d="M36 4c-3 2-3 5 0 6" stroke="#2f9e6e" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-contract" viewBox="0 0 48 48">
+    <rect x="8" y="4" width="29" height="39" rx="3" fill="#fff" stroke="#173a52" stroke-width="2.6"/>
+    <path d="M14 13h17M14 19h17M14 25h11" stroke="#9fb3c2" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="34" cy="35" r="9" fill="#c8412f" opacity=".92"/>
+    <path d="M30 35l3 3 5-6" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-key" viewBox="0 0 48 48">
+    <circle cx="16" cy="17" r="10" fill="none" stroke="#d98a0b" stroke-width="5"/>
+    <circle cx="16" cy="17" r="2.6" fill="#d98a0b"/>
+    <path d="M23 24l18 18" stroke="#d98a0b" stroke-width="5" stroke-linecap="round"/>
+    <path d="M33 34l5-5M38 39l5-5" stroke="#d98a0b" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+</defs>
+</svg>
+
+<header class="top">
+  <h1><svg viewBox="0 0 48 48"><use href="#i-house"/></svg>房仲大富翁</h1>
+  <button class="tbtn" id="rulesBtn">規則</button>
+  <button class="tbtn" id="newBtn">新遊戲</button>
+</header>
+
+<main class="stage">
+  <div class="board-wrap"><div class="board" id="board">
+    <div class="center" id="center">
+      <svg class="sky" id="sky" viewBox="0 0 400 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+      <div class="logo">房仲大富翁<small>REAL ESTATE TYCOON</small></div>
+      <div class="turn" id="turn"></div>
+      <div class="dice" id="dice"></div>
+      <button class="btn" id="rollBtn">擲骰子</button>
+      <div class="hint" id="hint" aria-live="polite"></div>
+    </div>
+  </div></div>
+  <aside class="side">
+    <div class="panel"><h3>玩家</h3><div id="players"></div></div>
+    <div class="panel"><h3>紀錄</h3><ul id="log"></ul></div>
+    <div class="panel"><h3>格子一覽（共 36 格）</h3><div class="legend" id="legend"></div></div>
+  </aside>
+</main>
+
+<div class="ov" id="modal" hidden><div class="card ev" id="evCard"></div></div>
+<div class="ov" id="setup" hidden><div class="card setup" id="setupCard"></div></div>
+<div class="ov" id="rules" hidden><div class="card rules" id="rulesCard"></div></div>
+<div class="ov" id="final" hidden><div class="card" id="finalCard"></div></div>
+<canvas id="confetti"></canvas>
+
+<script>
+(() => {
+'use strict';
+
+/* ================= 棋盤資料 ================= */
+const N = 36;
+// 順時針，起點在右下角。0=起點；9、18、27 是三個角落（空白格，有設計圖案但沒有獎懲）
+const LAYOUT = ('ST D W f D J D Q f R1 ' +
+                'D Y S D F M D L R2 ' +
+                'f D W K J D Y D R3 ' +
+                'S f Q D L F M f').split(' ');
+const TYPES = {
+  ST:{kind:'start',  icon:'house',    lb:'起點', sub:'起點／終點', name:'起點／終點'},
+  D: {kind:'reward', icon:'cup',      lb:'飲料', sub:'百元飲料', name:'百元飲料一杯', key:'drink', val:100},
+  f: {kind:'reward', icon:'pump',     lb:'$200', sub:'油資補貼', name:'油資補貼 $200', key:'f200', val:200},
+  F: {kind:'reward', icon:'pump',     lb:'$500', sub:'油資補貼', name:'油資補貼 $500', key:'f500', val:500},
+  K: {kind:'reward', icon:'tag591',   lb:'$1000',sub:'591補貼',  name:'591補貼 $1,000', key:'k591', val:1000},
+  W: {kind:'penalty',icon:'seal', lb:'緯樺', sub:'懲罰格', who:'緯樺', name:'緯樺懲罰格'},
+  J: {kind:'penalty',icon:'seal', lb:'小潔', sub:'懲罰格', who:'小潔', name:'小潔懲罰格'},
+  M: {kind:'penalty',icon:'seal', lb:'名渲', sub:'懲罰格', who:'名渲', name:'名渲懲罰格'},
+  Q: {kind:'penalty',icon:'seal', lb:'小塊', sub:'懲罰格', who:'小塊', name:'小塊懲罰格'},
+  Y: {kind:'penalty',icon:'seal', lb:'崴宇', sub:'懲罰格', who:'崴宇', name:'崴宇懲罰格'},
+  L: {kind:'penalty',icon:'seal', lb:'雷雷', sub:'懲罰格', who:'雷雷', name:'雷雷懲罰格'},
+  S: {kind:'station',icon:'sign', lb:'駐點', sub:'幫夥伴駐點', name:'幫一位小組以外夥伴駐點'},
+  R1:{kind:'corner', icon:'sofa',     lb:'休息站', sub:'看屋休息', name:'看屋休息站（空白格）'},
+  R2:{kind:'corner', icon:'contract', lb:'簽約', sub:'簽約成交', name:'簽約成交（空白格）'},
+  R3:{kind:'corner', icon:'key',      lb:'交屋', sub:'鑰匙交屋', name:'鑰匙交屋（空白格）'}
+};
+const COUNT = {};
+LAYOUT.forEach(c => COUNT[c] = (COUNT[c] || 0) + 1);
+console.assert(LAYOUT.length === N, 'layout length');
+
+const COLORS = ['#1e6fe0','#f28c28','#8e44ad','#12a6a6','#e84393','#34495e','#c9a400','#7cb518'];
+const DEFAULT_NAMES = ['緯樺','小潔','名渲','小塊','崴宇','雷雷'];
+const KEY = 'rmg-dafuweng-v1';
+
+const FLAV = {
+  drink:['這單成交！去喝杯飲料慶祝一下。','業績的滋味，請領一杯百元飲料。','口乾舌燥帶看一整天，補充水分！'],
+  f200:['跑客戶辛苦了，油資補貼 $200。','油錢有著落了！','今天的車程有人買單。'],
+  f500:['大跑單日！油資補貼 $500。','油箱直接加滿！','業績王的待遇。'],
+  k591:['頭獎！591 補貼 $1,000！','刊登費有著落了，物件曝光衝起來！'],
+  lap:['又經過起點，繼續往前衝！','回到公司簽到，再出發。'],
+  corner:['這格很安全，沒有獎也沒有罰。','喘口氣，下一站繼續。','什麼事都沒發生，也是一種幸運。']
+};
+const DARES = [
+  '用房仲口吻介紹你身上穿的衣服（30 秒）',
+  '現場打一通「模擬開發電話」',
+  '說出一個你最難忘的帶看糗事',
+  '以「這間房子採光好、格局方正」開頭，即興講一段屋況介紹',
+  '做 10 下深蹲',
+  '唱一段房仲廣告歌（自編也可以）',
+  '模仿一位你最難忘的客戶說話',
+  '請在場每個人各說你一個優點，你要回「謝謝指教」',
+  '用最誇張的語氣把一杯水「成交」給隔壁的人',
+  '用三句話說服大家「這個座位是學區房」'
+];
+
+/* ================= 工具 ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function rnd(n){ const a = new Uint32Array(1), lim = Math.floor(4294967296 / n) * n; do { crypto.getRandomValues(a); } while (a[0] >= lim); return a[0] % n; }
+const pick = arr => arr[rnd(arr.length)];
+const ic = (id, cls = 'ic') => `<svg class="${cls}" viewBox="0 0 48 48" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+const money = n => '$' + n.toLocaleString('en-US');
+function posOf(i){ if (i <= 9) return [10, 10 - i]; if (i <= 18) return [19 - i, 1]; if (i <= 27) return [1, i - 17]; return [i - 26, 10]; }
+
+/* ================= 狀態 ================= */
+let S = null;          // 遊戲狀態（會存進 localStorage）
+let vis = {};          // 每位玩家畫面上的位置
+let busy = false;
+let setupNames = DEFAULT_NAMES.slice(), setupLaps = 2, setupDice = 2;
+
+const cur = () => S.players[S.turn];
+const totalVal = p => p.got.drink * 100 + p.got.f200 * 200 + p.got.f500 * 500 + p.got.k591 * 1000;
+const penCount = p => Object.values(p.pen).reduce((a, b) => a + b, 0);
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function load(){ try { const s = JSON.parse(localStorage.getItem(KEY)); return s && s.v === 1 ? s : null; } catch (e) { return null; } }
+
+function newGame(names, laps, dice){
+  S = { v:1, laps, dice, turn:0, round:1, pending:null, over:false, log:[],
+    players: names.map((n, i) => ({ id:i, name:n, color:COLORS[i % COLORS.length], steps:0, done:false, rank:0, turns:0,
+      got:{drink:0, f200:0, f500:0, k591:0}, pen:{}, station:0 })) };
+  vis = {}; S.players.forEach(p => vis[p.id] = 0);
+  log(`遊戲開始！共 ${names.length} 位玩家，跑 ${laps} 圈。`);
+  save(); renderAll();
+}
+function log(t){ S.log.unshift(t); if (S.log.length > 60) S.log.pop(); }
+
+/* ================= 建立棋盤 ================= */
+function buildBoard(){
+  const b = $('#board'), center = $('#center');
+  LAYOUT.forEach((code, i) => {
+    const t = TYPES[code], [r, c] = posOf(i);
+    const d = document.createElement('div');
+    d.className = 'cell ' + t.kind; d.dataset.i = i; d.style.setProperty('--r', r); d.style.setProperty('--c', c);
+    d.title = t.name;
+    d.innerHTML = `${ic(t.icon)}<span class="lb">${t.lb}</span><span class="sub">${t.sub}</span><div class="toks"></div>`;
+    d.addEventListener('click', () => toast(`第 ${i} 格：${t.name}${t.kind === 'penalty' ? '（由 ' + t.who + ' 指定懲罰）' : ''}　全場共 ${COUNT[code]} 格`));
+    b.insertBefore(d, center);
+  });
+  // 中央天際線
+  const bl = [[8,58,34],[48,26,30],[84,70,42],[134,18,36],[176,50,32],[214,36,40],[262,64,34],[302,28,38],[346,48,44]];
+  let s = '';
+  bl.forEach(([x, y, w], k) => {
+    s += `<rect x="${x}" y="${y}" width="${w}" height="${120 - y}" fill="${k % 2 ? '#b3cfc7' : '#a5c4bb'}" opacity=".75"/>`;
+    for (let wy = y + 8; wy < 112; wy += 12) for (let wx = x + 6; wx < x + w - 6; wx += 10) s += `<rect x="${wx}" y="${wy}" width="5" height="6" fill="#fff" opacity=".6"/>`;
+  });
+  $('#sky').innerHTML = s;
+  // 圖例
+  const order = ['D','f','F','K','W','J','M','Q','Y','L','S','R1','R2','R3'];
+  $('#legend').innerHTML = order.map(c => `<div>${ic(TYPES[c].icon, '')}<span>${esc(TYPES[c].name.replace('（空白格）', ''))}</span><b>${COUNT[c]}</b></div>`).join('');
+}
+
+/* ================= 畫面更新 ================= */
+function dieSVG(n){
+  const P = {1:[5],2:[1,9],3:[1,5,9],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9]}[n];
+  const dots = P.map(k => `<circle cx="${25 + 25 * ((k - 1) % 3)}" cy="${25 + 25 * Math.floor((k - 1) / 3)}" r="8.5" fill="${n === 1 ? '#c8412f' : '#173a52'}"/>`).join('');
+  return `<svg class="die" viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="20" fill="#fff" stroke="#c9d3d8" stroke-width="3"/>${dots}</svg>`;
+}
+function setDice(vals, rolling){
+  $('#dice').innerHTML = vals.map(dieSVG).join('');
+  if (rolling) document.querySelectorAll('#dice .die').forEach(d => d.classList.add('roll'));
+}
+function renderTokens(){
+  document.querySelectorAll('.toks').forEach(t => t.innerHTML = '');
+  if (!S) return;
+  S.players.forEach(p => {
+    const cell = document.querySelector(`.cell[data-i="${vis[p.id] || 0}"] .toks`);
+    if (!cell) return;
+    const isCur = !S.over && !p.done && p.id === S.turn;
+    cell.insertAdjacentHTML('beforeend', `<span class="tok${isCur ? ' cur' : ''}" style="background:${p.color}" title="${esc(p.name)}">${esc([...p.name][0] || '')}</span>`);
+  });
+}
+function renderPlayers(){
+  const target = S.laps * N;
+  $('#players').innerHTML = S.players.map(p => {
+    const lap = Math.min(S.laps, Math.floor(p.steps / N) + 1);
+    const fuel = p.got.f200 * 200 + p.got.f500 * 500;
+    const chips = [];
+    if (p.got.drink) chips.push(`<span class="chip">飲料 ×${p.got.drink}</span>`);
+    if (fuel) chips.push(`<span class="chip">油資 ${money(fuel)}</span>`);
+    if (p.got.k591) chips.push(`<span class="chip">591 ${money(1000 * p.got.k591)}</span>`);
+    if (penCount(p)) chips.push(`<span class="chip bad">懲罰 ×${penCount(p)}</span>`);
+    if (p.station) chips.push(`<span class="chip warn">駐點 ×${p.station}</span>`);
+    if (!chips.length) chips.push('<span class="chip" style="background:#eef1f2;color:#7a8890">尚無</span>');
+    chips.push(`<span class="chip val">價值 ${money(totalVal(p))}</span>`);
+    return `<div class="pl${!S.over && p.id === S.turn && !p.done ? ' cur' : ''}${p.done ? ' done' : ''}">
+      <div class="row"><span class="dot" style="background:${p.color}"></span>${esc(p.name)}${p.done ? ' 🏁' : ''}
+      <span class="lap">${p.done ? '已抵達終點' : `第 ${lap}/${S.laps} 圈`}</span></div>
+      <div class="bar"><i style="width:${Math.min(100, p.steps / target * 100)}%"></i></div>
+      <div class="chips">${chips.join('')}</div></div>`;
+  }).join('');
+}
+function renderCenter(){
+  const p = cur();
+  if (S.over) { $('#turn').innerHTML = '遊戲結束 🎉'; $('#rollBtn').disabled = true; $('#rollBtn').textContent = '遊戲結束'; return; }
+  $('#turn').innerHTML = `<span class="dot" style="background:${p.color}"></span>輪到 ${esc(p.name)}`;
+  $('#rollBtn').textContent = '擲骰子';
+  $('#rollBtn').disabled = busy || !!S.pending;
+  if (!busy && !S.pending) $('#hint').textContent = `第 ${S.round} 回合・跑 ${S.laps} 圈回到起點即抵達終點`;
+}
+function renderLog(){ $('#log').innerHTML = S.log.slice(0, 12).map(t => `<li>${esc(t)}</li>`).join(''); }
+function renderAll(){
+  renderPlayers(); renderCenter(); renderLog(); renderTokens();
+  if (S.pending) setDice(S.pending.dice, false); else setDice(Array(S.dice).fill(0).map((_, i) => [1, 6, 3][i] || 1), false);
+}
+
+/* ================= 擲骰與移動 ================= */
+async function doRoll(){
+  if (busy || !S || S.over || S.pending) return;
+  busy = true; $('#rollBtn').disabled = true;
+  const p = cur();
+  const dice = Array.from({length:S.dice}, () => 1 + rnd(6));
+  // 骰子動畫
+  const t0 = performance.now(), dur = reduced ? 250 : 800;
+  while (performance.now() - t0 < dur) { setDice(dice.map(() => 1 + Math.floor(Math.random() * 6)), true); await sleep(85); }
+  setDice(dice, false);
+  const total = dice.reduce((a, b) => a + b, 0);
+  const target = S.laps * N;
+  const move = Math.min(total, target - p.steps);
+  const from = p.steps;
+  p.steps += move; p.turns++;
+  const finished = p.steps >= target;
+  const cell = p.steps % N;
+  const ev = makeEvent(p, cell, finished);
+  if (finished) { p.done = true; p.rank = S.players.filter(x => x.done).length; }
+  S.pending = { pid:p.id, dice, total, move, from, cell, ev };
+  log(`${p.name} 擲出 ${dice.join('+')}${dice.length > 1 ? '=' + total : ''}，到「${finished ? '終點' : TYPES[LAYOUT[cell]].name}」`);
+  save();
+  $('#hint').textContent = `${p.name} 擲出 ${total} 點${move < total ? '（剛好回到終點）' : ''}`;
+  await animateMove(p, from, p.steps);
+  busy = false;
+  renderPlayers(); renderLog();
+  showEvent();
+}
+async function animateMove(p, from, to){
+  const stepMs = reduced ? 40 : 170;
+  for (let s = from + 1; s <= to; s++) { vis[p.id] = s % N; renderTokens(); await sleep(stepMs); }
+  const el = document.querySelector(`.cell[data-i="${vis[p.id]}"]`);
+  if (el) { el.classList.remove('land'); void el.offsetWidth; el.classList.add('land'); }
+}
+
+function makeEvent(p, cell, finished){
+  const code = LAYOUT[cell], t = TYPES[code];
+  if (finished) {
+    return { kind:'finish', icon:'house', tag:'終點', title:'抵達終點！',
+      text:`${p.name} 跑完 ${S.laps} 圈回到起點，累計獎勵價值 ${money(totalVal(p))}。` };
+  }
+  if (t.kind === 'reward') {
+    p.got[t.key]++;
+    return { kind:'reward', icon:t.icon, tag:'獎勵', title:t.name, text:pick(FLAV[t.key]), jackpot: t.key === 'k591', val:t.val };
+  }
+  if (t.kind === 'penalty') {
+    p.pen[t.who] = (p.pen[t.who] || 0) + 1;
+    const self = p.name === t.who;
+    return { kind:'penalty', icon:'seal', tag:'懲罰', title:t.name, who:t.who, self,
+      text: self ? '這是你自己的懲罰格！請在場挑一位夥伴，由他來指定你的懲罰。' : `請由「${t.who}」現場指定 ${p.name} 的懲罰！` };
+  }
+  if (t.kind === 'station') {
+    p.station++;
+    return { kind:'station', icon:'sign', tag:'任務', title:'幫小組以外的夥伴駐點', text:`請 ${p.name} 找一位「小組以外」的夥伴，幫他（她）駐點一次！` };
+  }
+  if (t.kind === 'start') return { kind:'lap', icon:'house', tag:'起點', title:'回到起點', text:pick(FLAV.lap) };
+  return { kind:'corner', icon:t.icon, tag:'空白格', title:t.name.replace('（空白格）', ''), text:pick(FLAV.corner) };
+}
+
+/* ================= 事件彈窗 ================= */
+function showEvent(){
+  const ev = S.pending.ev, p = S.players[S.pending.pid];
+  const card = $('#evCard');
+  card.className = 'card ev ' + ev.kind;
+  card.innerHTML = `${ic(ev.icon, 'big')}<div><span class="tag">${esc(ev.tag)}</span></div>
+    <h2>${esc(ev.title)}</h2><p><b>${esc(p.name)}</b></p><p>${esc(ev.text)}</p><div id="sugg"></div>
+    <div class="btns">${ev.kind === 'penalty' ? '<button class="btn ghost sm" id="dareBtn">不知道罰什麼？抽一個</button>' : ''}
+    <button class="btn sm" id="okBtn">${ev.kind === 'finish' ? '太棒了' : '好的'}</button></div>`;
+  $('#modal').hidden = false;
+  $('#okBtn').addEventListener('click', ack);
+  const d = $('#dareBtn'); if (d) d.addEventListener('click', () => { $('#sugg').innerHTML = `<div class="sugg">建議：${esc(pick(DARES))}</div>`; });
+  $('#okBtn').focus();
+  if (ev.jackpot || ev.kind === 'finish') confetti(ev.jackpot ? 200 : 120);
+  else if (ev.kind === 'reward') confetti(40);
+}
+function ack(){
+  if (!S.pending) return;
+  $('#modal').hidden = true;
+  S.pending = null;
+  if (S.players.every(x => x.done)) { S.over = true; save(); renderAll(); showFinal(); return; }
+  do { S.turn = (S.turn + 1) % S.players.length; if (S.turn === 0) S.round++; } while (S.players[S.turn].done);
+  save(); renderAll();
+}
+
+/* ================= 結算 ================= */
+function ranking(){
+  return S.players.slice().sort((a, b) => totalVal(b) - totalVal(a) || penCount(a) - penCount(b) || a.rank - b.rank);
+}
+function describe(p){
+  const parts = [];
+  if (p.got.drink) parts.push(`飲料×${p.got.drink}`);
+  if (p.got.f200) parts.push(`油資$200×${p.got.f200}`);
+  if (p.got.f500) parts.push(`油資$500×${p.got.f500}`);
+  if (p.got.k591) parts.push(`591補貼$1000×${p.got.k591}`);
+  return parts.join('、') || '沒有獎勵';
+}
+function penText(p){
+  const pen = Object.entries(p.pen).map(([w, n]) => `${w}×${n}`).join('、');
+  return (pen ? `懲罰：${pen}` : '沒有被罰') + (p.station ? `；駐點×${p.station}` : '');
+}
+function showFinal(){
+  const medals = ['🥇','🥈','🥉'];
+  const rk = ranking();
+  $('#finalCard').innerHTML = `<h2 class="plain">🏆 遊戲結束</h2><div class="rank">` +
+    rk.map((p, i) => `<div class="r"><div class="no">${medals[i] || (i + 1)}</div><div><div class="nm">${esc(p.name)}　${money(totalVal(p))}</div>
+      <div class="ds">${esc(describe(p))}</div><div class="ds">${esc(penText(p))}</div></div></div>`).join('') +
+    `</div><div class="btns"><button class="btn ghost sm" id="copyBtn">複製成績</button><button class="btn ghost sm" id="viewBtn">看棋盤</button>
+    <button class="btn sm" id="againBtn">再玩一場</button></div>`;
+  $('#final').hidden = false;
+  confetti(220);
+  $('#copyBtn').addEventListener('click', async () => {
+    const txt = '【房仲大富翁】成績\n' + rk.map((p, i) => `${medals[i] || (i + 1) + '.'} ${p.name} ${money(totalVal(p))}（${describe(p)}）｜${penText(p)}`).join('\n');
+    try { await navigator.clipboard.writeText(txt); toast('已複製，可以貼到群組'); } catch (e) { toast('複製失敗，請自行截圖'); }
+  });
+  $('#viewBtn').addEventListener('click', () => { $('#final').hidden = true; $('#newBtn').focus(); });
+  $('#againBtn').addEventListener('click', () => { $('#final').hidden = true; newGame(S.players.map(p => p.name), S.laps, S.dice); });
+}
+
+/* ================= 設定、規則 ================= */
+function openSetup(){
+  const card = $('#setupCard');
+  const draw = () => {
+    card.innerHTML = `<h2 class="plain">開新遊戲</h2>
+      <div id="prows">${setupNames.map((n, i) => `<div class="prow"><span class="dot" style="background:${COLORS[i]}"></span>
+        <input type="text" maxlength="6" value="${esc(n)}" data-i="${i}" placeholder="玩家 ${i + 1}" aria-label="玩家 ${i + 1} 名字">
+        <button class="x" data-del="${i}" ${setupNames.length <= 1 ? 'disabled' : ''} aria-label="移除">×</button></div>`).join('')}</div>
+      <div class="opt"><button class="mini" id="addP" ${setupNames.length >= 8 ? 'disabled' : ''}>＋ 加入玩家</button>
+        <button class="mini" id="shuf">🔀 打亂順序</button></div>
+      <div class="opt">圈數 <span class="seg" id="segL">${[1,2,3].map(n => `<button data-v="${n}" class="${n === setupLaps ? 'on' : ''}">${n}</button>`).join('')}</span>
+        骰子 <span class="seg" id="segD">${[1,2].map(n => `<button data-v="${n}" class="${n === setupDice ? 'on' : ''}">${n} 顆</button>`).join('')}</span></div>
+      <div class="btns"><button class="btn ghost sm" id="cancelSetup" ${S ? '' : 'hidden'}>取消</button><button class="btn sm" id="goBtn">開始遊戲</button></div>`;
+    card.querySelectorAll('input').forEach(inp => inp.addEventListener('input', () => setupNames[+inp.dataset.i] = inp.value));
+    card.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => { setupNames.splice(+b.dataset.del, 1); draw(); }));
+    $('#addP').addEventListener('click', () => { if (setupNames.length < 8) { setupNames.push(''); draw(); } });
+    $('#shuf').addEventListener('click', () => { for (let i = setupNames.length - 1; i > 0; i--) { const j = rnd(i + 1); [setupNames[i], setupNames[j]] = [setupNames[j], setupNames[i]]; } draw(); });
+    $('#segL').addEventListener('click', e => { if (e.target.dataset.v) { setupLaps = +e.target.dataset.v; draw(); } });
+    $('#segD').addEventListener('click', e => { if (e.target.dataset.v) { setupDice = +e.target.dataset.v; draw(); } });
+    $('#cancelSetup').addEventListener('click', () => $('#setup').hidden = true);
+    $('#goBtn').addEventListener('click', () => {
+      const names = setupNames.map((n, i) => n.trim() || '玩家' + (i + 1));
+      $('#setup').hidden = true; $('#final').hidden = true; $('#modal').hidden = true;
+      busy = false; newGame(names, setupLaps, setupDice);
+    });
+  };
+  draw(); $('#setup').hidden = false;
+}
+function openRules(){
+  $('#rulesCard').innerHTML = `<h2 class="plain">遊戲規則</h2><ol>
+    <li>輪流按「擲骰子」，依點數<b>順時針</b>前進，停在哪一格就觸發那一格。</li>
+    <li><b>起點＝終點</b>。每人要跑完設定的圈數，回到（或越過）起點就算抵達終點，之後不再擲骰。</li>
+    <li><b>獎勵格</b>：百元飲料一杯 ×${COUNT.D}、油資補貼 $200 ×${COUNT.f}、油資補貼 $500 ×${COUNT.F}、591 補貼 $1,000 ×${COUNT.K}。</li>
+    <li><b>懲罰格</b>：緯樺、小潔、名渲、小塊、崴宇、雷雷各 2 格。停到誰的格子，就由那位夥伴現場指定懲罰（想不到可以按「抽一個」）。</li>
+    <li><b>駐點格</b> ×${COUNT.S}：幫一位小組以外的夥伴駐點一次。</li>
+    <li>三個角落（休息站、簽約、交屋）是空白格，沒有獎懲。</li>
+    <li>全員抵達終點後結算：依獎勵價值排名，可以一鍵複製成績貼到群組。</li>
+    <li>遊戲會自動存檔，不小心關掉網頁，再打開就能繼續。</li></ol>
+    <div class="btns"><button class="btn sm" id="rulesOk">知道了</button></div>`;
+  $('#rules').hidden = false;
+  $('#rulesOk').addEventListener('click', () => $('#rules').hidden = true);
+}
+
+/* ================= 小工具：提示、彩帶 ================= */
+let toastT = 0;
+function toast(t){
+  document.querySelectorAll('.toast').forEach(e => e.remove());
+  const e = document.createElement('div'); e.className = 'toast'; e.textContent = t; document.body.appendChild(e);
+  clearTimeout(toastT); toastT = setTimeout(() => e.remove(), 2600);
+}
+const cv = $('#confetti'), cx = cv.getContext('2d'); let parts = [], raf = 0;
+function confetti(n){
+  if (reduced) return;
+  cv.width = innerWidth; cv.height = innerHeight;
+  const cols = ['#e8742c','#2f9e6e','#2c6db5','#f5c400','#c8412f','#8e44ad'];
+  for (let i = 0; i < n; i++) parts.push({ x:cv.width / 2 + (Math.random() - .5) * cv.width * .3, y:cv.height * .4,
+    vx:(Math.random() - .5) * 14, vy:-Math.random() * 14 - 3, s:5 + Math.random() * 7, r:Math.random() * 6, vr:(Math.random() - .5) * .4, c:cols[i % cols.length] });
+  if (!raf) raf = requestAnimationFrame(tick);
+}
+function tick(){
+  cx.clearRect(0, 0, cv.width, cv.height);
+  parts = parts.filter(p => p.y < cv.height + 20);
+  parts.forEach(p => { p.vy += .35; p.x += p.vx; p.y += p.vy; p.vx *= .99; p.r += p.vr;
+    cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillStyle = p.c; cx.fillRect(-p.s / 2, -p.s / 3, p.s, p.s * .6); cx.restore(); });
+  raf = parts.length ? requestAnimationFrame(tick) : 0;
+  if (!parts.length) cx.clearRect(0, 0, cv.width, cv.height);
+}
+
+/* ================= 啟動 ================= */
+buildBoard();
+$('#rollBtn').addEventListener('click', doRoll);
+$('#rulesBtn').addEventListener('click', openRules);
+$('#newBtn').addEventListener('click', () => {
+  if (!S || S.over || confirm('目前的遊戲進度會被取代，確定要開新遊戲嗎？')) openSetup();
+});
+document.addEventListener('keydown', e => {
+  if ((e.key === ' ' || e.key === 'Enter') && !e.target.closest('button,input') && !document.querySelector('.ov:not([hidden])')) { e.preventDefault(); doRoll(); }
+});
+const saved = load();
+if (saved) {
+  S = saved; vis = {}; S.players.forEach(p => vis[p.id] = p.steps % N);
+  renderAll();
+  if (S.pending) showEvent();
+  else if (S.over) showFinal();
+} else {
+  S = null;
+  // 沒有進度時畫出空棋盤，直接進設定
+  $('#players').innerHTML = '<div class="hint">按「開始遊戲」就能玩</div>';
+  $('#turn').textContent = '準備開始'; $('#rollBtn').disabled = true;
+  setDice([1, 6], false);
+  openSetup();
+}
+})();
+</script>
+</body>
+</html>
