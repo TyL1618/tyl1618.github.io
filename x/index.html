@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light dark">
+<title>小網頁專區</title>
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1f2328;--mut:#6b7280;--line:#e4e1d8;--accent:#4f46e5;--soft:#eef0ff;--shadow:0 1px 2px rgba(0,0,0,.05),0 8px 24px -12px rgba(0,0,0,.15)}
+@media(prefers-color-scheme:dark){:root{--bg:#121417;--card:#1b1e23;--ink:#e8eaed;--mut:#9aa1ab;--line:#2a2e35;--accent:#8b93ff;--soft:#242850;--shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px -14px rgba(0,0,0,.7)}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);line-height:1.6;font:15px/1.6 -apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:max(44px,env(safe-area-inset-top)) 20px 72px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:22px}
+h1{margin:0;font-size:30px;letter-spacing:.02em;line-height:1.2}
+h1 small{display:block;font-size:12.5px;font-weight:500;letter-spacing:.14em;color:var(--accent);text-transform:uppercase;margin-bottom:6px}
+.count{color:var(--mut);font-size:14px}
+.count b{color:var(--ink);font-size:20px;font-variant-numeric:tabular-nums}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:22px}
+.search{flex:1 1 240px;max-width:340px;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;outline:none}
+.search:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--mut);padding:6px 14px;border-radius:999px;font:inherit;font-size:13.5px;cursor:pointer;transition:.15s}
+.chip:hover{color:var(--ink);border-color:var(--accent)}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:18px}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;color:inherit;text-decoration:none;box-shadow:var(--shadow);transition:transform .18s,border-color .18s}
+.card:hover{transform:translateY(-3px);border-color:var(--accent)}
+.card:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.thumb{position:relative;aspect-ratio:16/10;overflow:hidden;background:linear-gradient(135deg,var(--soft),var(--bg));border-bottom:1px solid var(--line)}
+.thumb iframe{position:absolute;top:0;left:0;width:1280px;height:800px;border:0;transform-origin:0 0;pointer-events:none;background:#fff}
+.body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.meta{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--mut)}
+.tag{background:var(--soft);color:var(--accent);padding:1px 10px;border-radius:999px;font-weight:600}
+h2{margin:2px 0 0;font-size:17.5px;line-height:1.35}
+.body p{margin:0;color:var(--mut);font-size:14px;flex:1}
+.path{font:12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--mut);opacity:.8;word-break:break-all}
+.empty{display:none;text-align:center;color:var(--mut);padding:60px 0}
+.foot{margin-top:40px;color:var(--mut);font-size:12.5px;border-top:1px solid var(--line);padding-top:14px}
+@media(prefers-reduced-motion:reduce){.card,.chip{transition:none}.card:hover{transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><small>Mini Pages</small>小網頁專區</h1>
+    <div class="count"><b id="n">2</b> 個頁面</div>
+  </header>
+  <div class="tools">
+    <input class="search" id="q" type="search" placeholder="搜尋標題、說明、分類…" autocomplete="off">
+    <div class="chips" id="chips"><button class="chip on" data-tag="">全部</button><button class="chip" data-tag="整理">整理</button><button class="chip" data-tag="遊戲">遊戲</button></div>
+  </div>
+  <main class="grid" id="grid">
+    <a class="card" href="./course-cmp-ptpq/" data-tag="整理" data-q="營造甲／乙職安衛 課程時間比較 營造甲／乙職安衛各上課地點的班期比較，含時間軸與排程衝突檢查。 整理">
+      <div class="thumb"><iframe src="./course-cmp-ptpq/" sandbox="" loading="lazy" tabindex="-1" aria-hidden="true" title=""></iframe></div>
+      <div class="body">
+        <div class="meta"><span class="tag">整理</span><time>2026-12-11</time></div>
+        <h2>營造甲／乙職安衛 課程時間比較</h2>
+        <p>營造甲／乙職安衛各上課地點的班期比較，含時間軸與排程衝突檢查。</p>
+        <div class="path">x/course-cmp-ptpq/</div>
+      </div>
+    </a>
+
+    <a class="card" href="./dafuweng-k7q2/" data-tag="遊戲" data-q="房仲大富翁 房仲版大富翁，打開網頁就能玩的小遊戲。 遊戲">
+      <div class="thumb"><iframe src="./dafuweng-k7q2/" sandbox="" loading="lazy" tabindex="-1" aria-hidden="true" title=""></iframe></div>
+      <div class="body">
+        <div class="meta"><span class="tag">遊戲</span><time>2026-12-06</time></div>
+        <h2>房仲大富翁</h2>
+        <p>房仲版大富翁，打開網頁就能玩的小遊戲。</p>
+        <div class="path">x/dafuweng-k7q2/</div>
+      </div>
+    </a>
+  </main>
+  <div class="empty" id="empty">沒有符合的頁面</div>
+  <p class="foot">此頁由 <code>tools/build-x-index.mjs</code> 依 <code>x/_index.json</code> 產生；不會被搜尋引擎收錄，也不連到個人網站。</p>
+</div>
+<script>
+(function(){
+  var cards=[].slice.call(document.querySelectorAll('.card')),q=document.getElementById('q'),tag='',
+      n=document.getElementById('n'),empty=document.getElementById('empty');
+  function apply(){
+    var s=q.value.trim().toLowerCase(),c=0;
+    cards.forEach(function(el){
+      var ok=(!tag||el.dataset.tag===tag)&&(!s||el.dataset.q.indexOf(s)>-1);
+      el.style.display=ok?'':'none'; if(ok)c++;
+    });
+    n.textContent=c; empty.style.display=c?'none':'block';
+  }
+  q.addEventListener('input',apply);
+  document.getElementById('chips').addEventListener('click',function(e){
+    var b=e.target.closest('.chip'); if(!b)return;
+    [].forEach.call(document.querySelectorAll('.chip'),function(x){x.classList.toggle('on',x===b)});
+    tag=b.dataset.tag; apply();
+  });
+  function fit(){
+    [].forEach.call(document.querySelectorAll('.thumb'),function(t){
+      var f=t.firstElementChild; f.style.transform='scale('+(t.clientWidth/1280)+')';
+    });
+  }
+  fit(); addEventListener('resize',fit);
+  if(window.ResizeObserver)new ResizeObserver(fit).observe(document.getElementById('grid'));
+})();
+</script>
+</body>
+</html>
