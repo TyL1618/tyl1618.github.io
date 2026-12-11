@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>{{TITLE}}</title>
+<style>
+  :root{ --bg:#f7f6f2; --card:#fff; --ink:#23262b; --muted:#6b7280; --line:#e5e2d9; --accent:#4f46e5; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);line-height:1.7;font-size:16px;
+    font-family:-apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+  .wrap{max-width:860px;margin:0 auto;padding:36px 18px 72px}
+  h1{font-size:26px;margin:0 0 6px}
+  h2{font-size:18px;margin:32px 0 10px;padding-left:10px;border-left:4px solid var(--accent)}
+  .sub{color:var(--muted);margin:0 0 20px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:12px 0}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:14px}
+  th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{background:#faf9f5}
+  .scroll{overflow-x:auto}
+  .foot{color:var(--muted);font-size:12.5px;margin-top:32px}
+  @media print{body{background:#fff}.card,table{border-color:#ccc}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>{{TITLE}}</h1>
+  <p class="sub">說明文字</p>
+
+  <h2>段落標題</h2>
+  <div class="card">內容</div>
+
+  <p class="foot">整理於 {{DATE}}</p>
+</div>
+</body>
+</html>

@@ -261,6 +261,29 @@ exam/
 
 ---
 
+## 小網頁專區（`x/`）
+
+放「有時做給客戶或朋友看的單頁」：簡單的整理、說明、比較表、小遊戲。每頁是**一個資料夾＋一個自給自足的 `index.html`**（樣式與腳本都內嵌，不依賴個人網站的設計系統、不經 `build-site.mjs`，建置不會碰 `x/`）。
+
+```
+x/
+  _template/index.html     新頁面範本（底線開頭的資料夾 Jekyll 不會輸出，線上看不到）
+  <短名>-<4碼隨機>/index.html   每個頁面一個資料夾
+```
+
+- **新增頁面**：`node tools/new-x-page.mjs <英文短名> "<標題>"`，會從範本複製並印出網址；或直接手動建資料夾。完成後 commit、push 到 `master` 即上線（網址 `https://tyl1618.github.io/x/<資料夾>/`）。
+- **慣例**：`<meta name="robots" content="noindex, nofollow, noarchive">`；**不從個人網站任何頁面連過去**、不進 `sitemap.xml`、`robots.txt` 不列出；網址後綴用隨機碼，只把連結給需要的人。不做 `x/index.html`（避免列出所有頁面）。
+- **這不是保密**：repo 是公開的，原始碼任何人都看得到，這裡只是「不好找到」。頁面內容**不要放**客戶或公司名稱、聯絡方式、報價、帳號等敏感資料；給特定對象的內容用泛稱，不寫對方姓名或私人對話來源。
+- **現有頁面**（以資料夾名稱記，標題見各頁）：
+
+| 資料夾 | 內容 |
+|---|---|
+| `c671um7xw6` | 文字整理頁 |
+| `dafuweng-k7q2` | 房仲大富翁（網頁小遊戲） |
+| `course-cmp-ptpq` | 營造甲／乙職安衛 課程班期比較（含時間軸與衝突檢查） |
+
+---
+
 ## 實驗室（`lab/`）
 
 純前端實驗，**不經過 `tools/build-site.mjs`**，每個子資料夾是獨立的單檔頁面（`noindex`，不放進 sitemap）。本機要用 `localhost` 開（WebGPU 需要 secure context，`file://` 不行）；`.claude/launch.json` 的 `site` 設定會用 `python -m http.server 8765` 起伺服器。
