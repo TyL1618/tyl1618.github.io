@@ -7,6 +7,7 @@
 // 說明、分類、日期、是否隱藏寫在 x/_index.json（底線開頭，Jekyll 不輸出，線上看不到）：
 //   { "<資料夾>": { "desc": "一句話說明", "tag": "分類", "date": "YYYY-MM-DD", "hidden": true } }
 // hidden: true 的頁面不會出現在總覽（含客戶或私人內容的頁面用）。
+// nopreview: true 則列在總覽，但縮圖不載入頁面內容（改顯示占位）。
 // 沒寫設定的頁面也會列出（用標題，分類「未分類」）。
 
 import { readFileSync, writeFileSync, readdirSync, existsSync, statSync } from 'node:fs';
@@ -33,6 +34,7 @@ for (const name of readdirSync(xdir).sort()) {
     name, title,
     desc: c.desc || metaDesc || '',
     tag: c.tag || '未分類',
+    nopreview: !!c.nopreview,
     date: c.date || new Date(statSync(file).mtimeMs).toISOString().slice(0, 10),
   });
 }
@@ -41,7 +43,7 @@ const tags = [...new Set(pages.map((p) => p.tag))];
 
 const cards = pages.map((p) => `
     <a class="card" href="./${esc(p.name)}/" data-tag="${esc(p.tag)}" data-q="${esc((p.title + ' ' + p.desc + ' ' + p.tag).toLowerCase())}">
-      <div class="thumb"><iframe src="./${esc(p.name)}/" sandbox="" loading="lazy" tabindex="-1" aria-hidden="true" title=""></iframe></div>
+      <div class="thumb${p.nopreview ? ' np' : ''}">${p.nopreview ? '<span>不顯示預覽</span>' : `<iframe src="./${esc(p.name)}/" sandbox="" loading="lazy" tabindex="-1" aria-hidden="true" title=""></iframe>`}</div>
       <div class="body">
         <div class="meta"><span class="tag">${esc(p.tag)}</span><time>${esc(p.date)}</time></div>
         <h2>${esc(p.title)}</h2>
@@ -83,6 +85,7 @@ h1 small{display:block;font-size:12.5px;font-weight:500;letter-spacing:.14em;col
 .card:hover{transform:translateY(-3px);border-color:var(--accent)}
 .card:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .thumb{position:relative;aspect-ratio:16/10;overflow:hidden;background:linear-gradient(135deg,var(--soft),var(--bg));border-bottom:1px solid var(--line)}
+.thumb.np{display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:13px;letter-spacing:.08em}
 .thumb iframe{position:absolute;top:0;left:0;width:1280px;height:800px;border:0;transform-origin:0 0;pointer-events:none;background:#fff}
 .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
 .meta{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--mut)}
@@ -130,7 +133,7 @@ h2{margin:2px 0 0;font-size:17.5px;line-height:1.35}
   });
   function fit(){
     [].forEach.call(document.querySelectorAll('.thumb'),function(t){
-      var f=t.firstElementChild; f.style.transform='scale('+(t.clientWidth/1280)+')';
+      var f=t.firstElementChild; if(!f||f.tagName!=='IFRAME')return; f.style.transform='scale('+(t.clientWidth/1280)+')';
     });
   }
   fit(); addEventListener('resize',fit);
