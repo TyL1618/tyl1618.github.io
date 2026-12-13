@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>UI 好壞對照</title>
+<style>
+  :root{ --bg:#f7f6f2; --card:#fff; --ink:#23262b; --muted:#6b7280; --line:#e5e2d9; --accent:#4f46e5; --good:#15803d; --bad:#b91c1c; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);line-height:1.7;font-size:16px;
+    font-family:-apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+  .wrap{max-width:860px;margin:0 auto;padding:0 18px 72px}
+  nav.top{display:flex;gap:6px;overflow-x:auto;padding:10px 0;position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid var(--line);margin:0 -18px 20px;padding-left:18px;padding-right:18px}
+  nav.top a{flex:none;padding:6px 12px;border-radius:999px;text-decoration:none;color:var(--ink);font-size:14px;border:1px solid var(--line);background:var(--card)}
+  nav.top a.here{background:var(--accent);color:#fff;border-color:var(--accent)}
+  h1{font-size:26px;margin:0 0 6px}
+  h2{font-size:18px;margin:36px 0 10px;padding-left:10px;border-left:4px solid var(--accent)}
+  .sub{color:var(--muted);margin:0 0 16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:12px 0}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card);margin:6px 0 12px}
+  .seg button{border:0;background:none;padding:10px 22px;font-size:15px;cursor:pointer;font-family:inherit;min-height:44px}
+  .seg button.on[data-v=bad]{background:var(--bad);color:#fff}
+  .seg button.on[data-v=good]{background:var(--good);color:#fff}
+  .pane{display:none}.pane.on{display:block}
+  .why{font-size:14px;color:var(--muted);margin-top:10px}
+  .why b{color:var(--ink)}
+  .stage{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;overflow:hidden}
+  .foot{color:var(--muted);font-size:12.5px;margin-top:32px}
+  code{background:#eceae2;padding:1px 5px;border-radius:4px;font-size:.9em}
+
+  /* 1 contrast */
+  .ctl{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:12px}
+  .ctl label{display:flex;align-items:center;gap:8px;font-size:14px}
+  .ctl input[type=color]{width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:8px;background:none}
+  .sample{padding:18px;border-radius:10px;font-size:18px}
+  .ratio{font-size:28px;font-weight:700;margin:10px 0 2px}
+  .badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;color:#fff;margin-right:6px}
+  .ok{background:var(--good)}.no{background:var(--bad)}
+
+  /* 2 hierarchy */
+  .price{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+  .pb{border:1px solid #999;padding:8px;font-size:13px;background:#eee;color:#444}
+  .pb *{margin:2px 0}
+  .pg{border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center}
+  .pg.hot{border:2px solid var(--accent);box-shadow:0 8px 24px rgba(79,70,229,.15);transform:translateY(-4px)}
+  .pg .tag{display:inline-block;background:var(--accent);color:#fff;font-size:12px;padding:1px 10px;border-radius:999px}
+  .pg .amt{font-size:34px;font-weight:700;margin:6px 0}
+  .pg .amt small{font-size:14px;color:var(--muted);font-weight:400}
+  .pg button{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--accent);background:#fff;color:var(--accent);font-size:15px;cursor:pointer;font-family:inherit}
+  .pg.hot button{background:var(--accent);color:#fff}
+
+  /* 3 spacing */
+  .sp-list{display:flex;flex-direction:column}
+  .sp-item{background:#fff;border:1px solid var(--line);border-radius:8px}
+  .sp-item b{display:block}
+  .sp-item span{font-size:14px;color:var(--muted)}
+  .sp-read{font-weight:600;margin:8px 0 0}
+
+  /* 4 form */
+  .fb{background:#ffff99;border:3px solid #00f;padding:6px;font-family:"Times New Roman",serif}
+  .fb label{font-size:10px;color:#ccc;display:block}
+  .fb input{width:100%;font-size:11px;padding:1px;border:1px solid #999;margin-bottom:2px}
+  .fb .b{font-size:11px;padding:1px 6px;margin-right:2px}
+  .fb small{font-size:9px;color:#ddd;display:block}
+  .fg label{display:block;font-size:14px;font-weight:600;margin:0 0 6px}
+  .fg .f{margin-bottom:14px}
+  .fg input{width:100%;padding:12px 14px;font-size:16px;border:1px solid #d1d5db;border-radius:8px;font-family:inherit}
+  .fg input:focus{outline:3px solid #c7d2fe;border-color:var(--accent)}
+  .fg .hint{font-size:12px;color:var(--muted);margin-top:4px}
+  .fg .go{width:100%;min-height:48px;border:0;border-radius:8px;background:var(--accent);color:#fff;font-size:16px;font-weight:600;font-family:inherit;cursor:pointer}
+
+  /* 5 touch */
+  .tt-row{display:flex;gap:2px;flex-wrap:wrap;align-items:center}
+  .tt-bad button{width:22px;height:22px;font-size:11px;padding:0;border:1px solid #bbb;background:#eee;border-radius:3px}
+  .tt-good button{width:48px;height:48px;font-size:18px;border:1px solid #cfd2da;background:#fff;border-radius:10px;margin:0 4px 4px 0;cursor:pointer}
+  .show-hit .tt-row button{outline:2px dashed var(--bad);outline-offset:0}
+  .hint2{font-size:14px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top" aria-label="教學頁導覽">
+    <a href="../uiux-hub-f3fa/">總覽</a>
+    <a href="../ui-good-bad-kj1s/" class="here">UI 好壞</a>
+    <a href="../ux-good-bad-gc63/">UX 好壞</a>
+    <a href="../rwd-demo-4f8l/">響應式</a>
+    <a href="../states-demo-8cm4/">元件狀態</a>
+  </nav>
+
+  <h1>UI 好壞對照</h1>
+  <p class="sub">UI ＝使用者看得到、摸得到的介面。每一節都能在「壞／好」之間切換，先自己找問題，再看說明。</p>
+
+  <!-- 1 -->
+  <h2>1. 對比：看得清楚嗎？</h2>
+  <div class="card">
+    <p style="margin-top:0">換換看顏色。文字和背景的對比度要達到 <b>4.5 : 1</b>（WCAG AA）才算好讀；大字（≥24px 或粗體 ≥19px）是 3 : 1。</p>
+    <div class="ctl">
+      <label>文字色 <input type="color" id="fg" value="#b8b8b8"></label>
+      <label>背景色 <input type="color" id="bg" value="#ffffff"></label>
+      <button class="seg-btn" id="presetBad" style="min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:#fff;font-family:inherit;cursor:pointer">壞的例子</button>
+      <button class="seg-btn" id="presetGood" style="min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:#fff;font-family:inherit;cursor:pointer">好的例子</button>
+    </div>
+    <div class="sample" id="sample">淺灰字配白底，在陽光下的手機上幾乎看不見。<br><small>這是小字，更難讀。</small></div>
+    <div class="ratio" id="ratio">—</div>
+    <div id="verdict"></div>
+    <p class="why"><b>為什麼：</b>低對比不只是「不好看」，視力不佳、戶外強光、老花的人會直接讀不到。很多設計師在高亮度螢幕上覺得還好，這就是要用數字檢查的原因。</p>
+  </div>
+
+  <!-- 2 -->
+  <h2>2. 層級：先看哪裡？</h2>
+  <div class="seg" data-seg="s2"><button data-v="bad" class="on">壞</button><button data-v="good">好</button></div>
+  <div class="stage">
+    <div class="pane on" data-pane="s2-bad">
+      <div class="price">
+        <div class="pb"><p>基本方案</p><p>NT$0</p><p>1 個專案</p><p>社群支援</p><button>選擇</button></div>
+        <div class="pb"><p>進階方案</p><p>NT$299</p><p>10 個專案</p><p>Email 支援</p><button>選擇</button></div>
+        <div class="pb"><p>專業方案</p><p>NT$899</p><p>無限專案</p><p>專人支援</p><button>選擇</button></div>
+      </div>
+    </div>
+    <div class="pane" data-pane="s2-good">
+      <div class="price">
+        <div class="pg"><b>基本</b><div class="amt">$0</div><p class="hint2">1 個專案・社群支援</p><button>開始使用</button></div>
+        <div class="pg hot"><span class="tag">最多人選</span><div class="amt">$299 <small>/月</small></div><p class="hint2">10 個專案・Email 支援</p><button>選擇進階</button></div>
+        <div class="pg"><b>專業</b><div class="amt">$899 <small>/月</small></div><p class="hint2">無限專案・專人支援</p><button>聯絡我們</button></div>
+      </div>
+    </div>
+  </div>
+  <p class="why"><b>差在哪：</b>壞的版本三張一模一樣，使用者得逐行比較才知道怎麼選。好的版本用「大小、顏色、陰影、標籤」把推薦方案推到最前面，主按鈕與次按鈕也不同。</p>
+
+  <!-- 3 -->
+  <h2>3. 間距：呼吸感</h2>
+  <div class="card">
+    <label style="display:block;margin-bottom:6px">拖曳調整間距：<b id="spv">16</b> px</label>
+    <input type="range" id="sp" min="0" max="48" value="2" step="2" style="width:100%;min-height:36px">
+    <div class="sp-list" id="spList" style="margin-top:12px">
+      <div class="sp-item"><b>我的訂單</b><span>查看最近的購買紀錄</span></div>
+      <div class="sp-item"><b>收藏清單</b><span>你標記過的商品</span></div>
+      <div class="sp-item"><b>帳號設定</b><span>密碼、通知與付款方式</span></div>
+    </div>
+    <p class="sp-read" id="spRead"></p>
+    <p class="why"><b>重點：</b>間距不是越大越好。同一組的東西靠近、不同組的拉開，眼睛才看得出「誰跟誰是一國」。慣例用 8 的倍數：8 / 16 / 24 / 32。</p>
+  </div>
+
+  <!-- 4 -->
+  <h2>4. 表單：少問、問清楚</h2>
+  <div class="seg" data-seg="s4"><button data-v="bad" class="on">壞</button><button data-v="good">好</button></div>
+  <div class="stage" style="max-width:380px">
+    <div class="pane on" data-pane="s4-bad">
+      <div class="fb">
+        <b style="color:#0f0;font-size:14px">註冊會員!!!</b>
+        <label>姓名</label><input><label>電子郵件</label><input><label>手機</label><input><label>地址</label><input><label>生日</label><input><label>密碼</label><input type="password"><label>確認密碼</label><input type="password">
+        <button class="b" type="button">送出</button><button class="b" type="button">清除</button><button class="b" type="button">取消</button>
+        <small>密碼需包含大小寫、數字與符號，長度 8-16。</small>
+      </div>
+    </div>
+    <div class="pane" data-pane="s4-good">
+      <form class="fg" onsubmit="return false">
+        <h3 style="margin:0 0 4px;font-size:22px">建立帳號</h3>
+        <p class="hint2" style="margin:0 0 16px">只需 30 秒。</p>
+        <div class="f"><label for="e1">電子郵件</label><input id="e1" type="email" placeholder="you@example.com" autocomplete="email"></div>
+        <div class="f"><label for="p1">密碼</label><input id="p1" type="password" placeholder="至少 8 個字元" autocomplete="new-password"><div class="hint">至少 8 個字元，越長越安全</div></div>
+        <button class="go" type="button">建立帳號</button>
+      </form>
+    </div>
+  </div>
+  <p class="why"><b>差在哪：</b>7 個欄位 → 2 個；對比、字級、間距都修正；三顆一樣的按鈕 → 一顆主按鈕；密碼規則放在輸入的地方而不是最底下。</p>
+
+  <!-- 5 -->
+  <h2>5. 觸控尺寸：手指點得到嗎？</h2>
+  <div class="card" id="touchCard">
+    <p style="margin-top:0">在手機上用手指實際點點看。蘋果建議可點範圍至少 <b>44×44 pt</b>，Google 建議 <b>48×48 dp</b>。</p>
+    <label style="display:flex;align-items:center;gap:8px;min-height:44px"><input type="checkbox" id="hit" style="width:22px;height:22px"> 顯示可點範圍（虛線）</label>
+    <p class="hint2" style="margin-bottom:4px">壞：22 px</p>
+    <div class="tt-row tt-bad"><button>1</button><button>2</button><button>3</button><button>4</button><button>5</button><button>6</button><button>7</button><button>8</button></div>
+    <p class="hint2" style="margin:14px 0 4px">好：48 px</p>
+    <div class="tt-row tt-good"><button>1</button><button>2</button><button>3</button><button>4</button><button>5</button><button>6</button><button>7</button><button>8</button></div>
+    <p class="why"><b>為什麼：</b>手指指腹約 10 mm 寬，滑鼠游標只有一個像素。桌面設計直接搬到手機，最常出事的就是「按鈕太小、離太近」。</p>
+  </div>
+
+  <p class="foot">整理於 2026-12 · UI／UX 入門教學系列</p>
+</div>
+
+<script>
+/* 壞／好 切換 */
+document.querySelectorAll('.seg').forEach(seg=>{
+  const key=seg.dataset.seg;
+  seg.addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    seg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+    document.querySelectorAll('[data-pane^="'+key+'-"]').forEach(p=>p.classList.toggle('on',p.dataset.pane===key+'-'+b.dataset.v));
+  });
+});
+
+/* 1 對比度 */
+const $=id=>document.getElementById(id);
+const lum=hex=>{const c=[1,3,5].map(i=>parseInt(hex.substr(i,2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+function contrast(){
+  const f=$('fg').value,b=$('bg').value;
+  $('sample').style.color=f;$('sample').style.background=b;
+  const l1=lum(f),l2=lum(b),r=(Math.max(l1,l2)+.05)/(Math.min(l1,l2)+.05);
+  $('ratio').textContent=r.toFixed(2)+' : 1';
+  const t=(ok,txt)=>'<span class="badge '+(ok?'ok':'no')+'">'+(ok?'通過':'未通過')+'</span>'+txt;
+  $('verdict').innerHTML=t(r>=4.5,'一般文字 AA（4.5）')+'<br>'+t(r>=3,'大字 AA（3.0）')+'<br>'+t(r>=7,'一般文字 AAA（7.0）');
+}
+$('fg').oninput=$('bg').oninput=contrast;
+$('presetBad').onclick=()=>{$('fg').value='#b8b8b8';$('bg').value='#ffffff';contrast()};
+$('presetGood').onclick=()=>{$('fg').value='#23262b';$('bg').value='#ffffff';contrast()};
+contrast();
+
+/* 3 間距 */
+function spacing(){
+  const v=+$('sp').value;$('spv').textContent=v;
+  const l=$('spList');l.style.gap=v+'px';
+  l.querySelectorAll('.sp-item').forEach(i=>i.style.padding=v+'px');
+  $('spRead').textContent=v<8?'❌ 太擠：項目黏在一起，分不出邊界':v<=28?'✅ 舒適：容易掃讀':'⚠️ 太鬆：內容被稀釋，一屏看不到多少';
+}
+$('sp').oninput=spacing;spacing();
+
+/* 5 觸控範圍 */
+$('hit').onchange=e=>$('touchCard').classList.toggle('show-hit',e.target.checked);
+</script>
+</body>
+</html>

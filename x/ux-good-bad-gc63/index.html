@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>UX 好壞對照</title>
+<style>
+  :root{ --bg:#f7f6f2; --card:#fff; --ink:#23262b; --muted:#6b7280; --line:#e5e2d9; --accent:#4f46e5; --good:#15803d; --bad:#b91c1c; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);line-height:1.7;font-size:16px;
+    font-family:-apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+  .wrap{max-width:860px;margin:0 auto;padding:0 18px 90px}
+  nav.top{display:flex;gap:6px;overflow-x:auto;padding:10px 18px;position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid var(--line);margin:0 -18px 20px}
+  nav.top a{flex:none;padding:6px 12px;border-radius:999px;text-decoration:none;color:var(--ink);font-size:14px;border:1px solid var(--line);background:var(--card)}
+  nav.top a.here{background:var(--accent);color:#fff;border-color:var(--accent)}
+  h1{font-size:26px;margin:0 0 6px}
+  h2{font-size:18px;margin:36px 0 10px;padding-left:10px;border-left:4px solid var(--accent)}
+  .sub{color:var(--muted);margin:0 0 16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:12px 0}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card);margin:6px 0 12px}
+  .seg button{border:0;background:none;padding:10px 22px;font-size:15px;cursor:pointer;font-family:inherit;min-height:44px}
+  .seg button.on[data-v=bad]{background:var(--bad);color:#fff}
+  .seg button.on[data-v=good]{background:var(--good);color:#fff}
+  .pane{display:none}.pane.on{display:block}
+  .stage{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;position:relative;min-height:120px}
+  .why{font-size:14px;color:var(--muted);margin-top:10px}
+  .why b{color:var(--ink)}
+  .foot{color:var(--muted);font-size:12.5px;margin-top:32px}
+  .btn{min-height:46px;padding:0 20px;border-radius:10px;border:0;background:var(--accent);color:#fff;font-size:16px;font-family:inherit;cursor:pointer}
+  .btn.ghost{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+  .btn:disabled{opacity:.6;cursor:not-allowed}
+  .meta{font-size:13px;color:var(--muted);margin:8px 0 0}
+  .counter{display:inline-block;background:#eef2ff;color:var(--accent);border-radius:999px;padding:2px 12px;font-size:13px;margin-top:8px}
+  .spin{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-3px;margin-right:6px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.spin{animation-duration:2s}}
+
+  .intro{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:560px){.intro{grid-template-columns:1fr}}
+  .intro .card{margin:0}
+
+  /* toast */
+  #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#1f2937;color:#fff;padding:12px 16px;border-radius:12px;display:flex;gap:14px;align-items:center;opacity:0;pointer-events:none;transition:.25s;z-index:20;max-width:92vw;font-size:15px}
+  #toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+  #toast button{background:none;border:0;color:#a5b4fc;font-size:15px;font-weight:700;cursor:pointer;min-height:36px;padding:0 4px;font-family:inherit}
+
+  /* list */
+  .li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .li:last-child{border:0}
+  .del{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid #fecaca;background:#fff;color:var(--bad);font-family:inherit;font-size:14px;cursor:pointer}
+
+  /* form */
+  .fl label{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
+  .fl input{width:100%;padding:12px 14px;font-size:16px;border:1px solid #d1d5db;border-radius:8px;font-family:inherit}
+  .fl input.bad{border-color:var(--bad)}.fl input.okk{border-color:var(--good)}
+  .fl .msg{font-size:13px;min-height:20px;margin-top:3px}
+  .fl .msg.e{color:var(--bad)}.fl .msg.o{color:var(--good)}
+  .banner{background:#fee2e2;color:var(--bad);padding:10px 14px;border-radius:8px;margin-bottom:8px;font-size:14px}
+
+  /* flow */
+  .flow{border:1px dashed var(--line);border-radius:10px;padding:14px;min-height:150px}
+  .dots{display:flex;gap:6px;margin-bottom:10px}
+  .dots i{height:6px;flex:1;background:#e5e7eb;border-radius:3px}.dots i.on{background:var(--accent)}
+
+  .empty{text-align:center;padding:26px 10px}
+  .empty .ic{font-size:44px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top" aria-label="教學頁導覽">
+    <a href="../uiux-hub-f3fa/">總覽</a>
+    <a href="../ui-good-bad-kj1s/">UI 好壞</a>
+    <a href="../ux-good-bad-gc63/" class="here">UX 好壞</a>
+    <a href="../rwd-demo-4f8l/">響應式</a>
+    <a href="../states-demo-8cm4/">元件狀態</a>
+  </nav>
+
+  <h1>UX 好壞對照</h1>
+  <p class="sub">UX ＝整個使用過程順不順。下面每一組「看起來一模一樣」，差別只在你做事時的感覺。請兩邊都實際操作。</p>
+
+  <div class="intro">
+    <div class="card"><b>UI 的問題</b><br>「這個按鈕為什麼看不清楚？」<br><span class="meta">看得到的東西</span></div>
+    <div class="card"><b>UX 的問題</b><br>「我按了之後到底有沒有成功？」<br><span class="meta">過程與感受</span></div>
+  </div>
+
+  <!-- 1 回饋 -->
+  <h2>1. 回饋：我按了有用嗎？</h2>
+  <div class="seg" data-seg="s1"><button data-v="bad" class="on">壞</button><button data-v="good">好</button></div>
+  <div class="stage">
+    <div class="pane on" data-pane="s1-bad">
+      <button class="btn" id="b1">送出訂單</button>
+      <p class="meta" id="b1n"></p>
+      <p class="meta" id="b1r" style="color:#d1d5db;font-size:11px"></p>
+    </div>
+    <div class="pane" data-pane="s1-good">
+      <button class="btn" id="g1">送出訂單</button>
+      <p class="meta" id="g1n"></p>
+    </div>
+  </div>
+  <p class="why"><b>差在哪：</b>壞的版本按下去 2 秒內沒有任何反應，使用者會再按、再按，結果下了好幾筆訂單。好的版本立刻 disable 按鈕、顯示進度、成功後明確告知。<b>任何動作 100 毫秒內都要有回應。</b></p>
+
+  <!-- 2 容錯 -->
+  <h2>2. 容錯：按錯了怎麼辦？</h2>
+  <div class="seg" data-seg="s2"><button data-v="bad" class="on">壞</button><button data-v="good">好</button></div>
+  <div class="stage">
+    <div class="pane on" data-pane="s2-bad"><div id="l2b"></div></div>
+    <div class="pane" data-pane="s2-good"><div id="l2g"></div></div>
+    <p style="margin:10px 0 0"><button class="btn ghost" id="reset2" style="min-height:44px">重置清單</button></p>
+  </div>
+  <p class="why"><b>差在哪：</b>刪除是最容易手滑的動作。壞的立刻消失、救不回來；好的讓你「復原」。比起每次都跳「確定要刪除嗎？」的確認框，<b>能復原比問確認更友善</b>，因為使用者很快會習慣一律按確定。</p>
+
+  <!-- 3 表單 -->
+  <h2>3. 錯誤訊息：哪裡錯了？</h2>
+  <div class="seg" data-seg="s3"><button data-v="bad" class="on">壞</button><button data-v="good">好</button></div>
+  <div class="stage" style="max-width:420px">
+    <div class="pane on" data-pane="s3-bad">
+      <div id="bn3"></div>
+      <form class="fl" id="f3b" novalidate>
+        <label>電子郵件</label><input id="be" placeholder="you@example.com">
+        <label>手機號碼</label><input id="bp" placeholder="09xxxxxxxx">
+        <p style="margin:12px 0 0"><button class="btn" type="submit">送出</button></p>
+      </form>
+      <p class="meta">試試看：隨便亂填，按送出。</p>
+    </div>
+    <div class="pane" data-pane="s3-good">
+      <form class="fl" id="f3g" novalidate>
+        <label for="ge">電子郵件</label><input id="ge" placeholder="you@example.com" inputmode="email" autocomplete="email">
+        <div class="msg" id="gem"></div>
+        <label for="gp">手機號碼</label><input id="gp" placeholder="09xxxxxxxx" inputmode="numeric" autocomplete="tel">
+        <div class="msg" id="gpm"></div>
+        <p style="margin:6px 0 0"><button class="btn" type="submit">送出</button></p>
+      </form>
+      <p class="meta">試試看：填一半就離開欄位，看看會發生什麼。</p>
+    </div>
+  </div>
+  <p class="why"><b>差在哪：</b>壞的版本只說「有錯誤」，還把內容清空要你重填。好的版本指出是哪一欄、錯在哪、怎麼改，在你離開欄位當下就提醒，不用等到最後。<b>好的錯誤訊息＝哪裡 + 為什麼 + 怎麼辦。</b></p>
+
+  <!-- 4 流程 -->
+  <h2>4. 流程步數：完成一件事要幾下？</h2>
+  <div class="seg" data-seg="s4"><button data-v="bad" class="on">壞</button><button data-v="good">好</button></div>
+  <div class="stage">
+    <div class="pane on" data-pane="s4-bad"><div class="flow" id="fb"></div><span class="counter" id="cb">點擊 0 次</span></div>
+    <div class="pane" data-pane="s4-good"><div class="flow" id="fg"></div><span class="counter" id="cg">點擊 0 次</span></div>
+    <p style="margin:10px 0 0"><button class="btn ghost" id="reset4" style="min-height:44px">重來</button></p>
+  </div>
+  <p class="why"><b>任務：</b>訂閱電子報。壞：強迫註冊、驗證信箱、選主題、再確認，共 4 步。好：只問 email，一步完成，其他之後再說。<b>每多一步，就會流失一批使用者。</b></p>
+
+  <!-- 5 空狀態 -->
+  <h2>5. 空狀態：什麼都沒有時</h2>
+  <div class="seg" data-seg="s5"><button data-v="bad" class="on">壞</button><button data-v="good">好</button></div>
+  <div class="stage">
+    <div class="pane on" data-pane="s5-bad"><div style="min-height:120px;border:1px solid #ddd"></div></div>
+    <div class="pane" data-pane="s5-good">
+      <div class="empty" id="e5">
+        <div class="ic">📭</div>
+        <p style="margin:6px 0"><b>還沒有任何收藏</b></p>
+        <p class="meta" style="margin:0 0 14px">看到喜歡的文章，點右上角的 ♥ 就會出現在這裡。</p>
+        <button class="btn" id="add5">逛逛文章</button>
+      </div>
+    </div>
+  </div>
+  <p class="why"><b>差在哪：</b>空白讓人懷疑是壞掉還是載入中。好的空狀態說明「為什麼是空的」和「下一步做什麼」，是引導新使用者最好的機會。</p>
+
+  <p class="foot">整理於 2026-12 · UI／UX 入門教學系列</p>
+</div>
+<div id="toast" role="status" aria-live="polite"><span id="tmsg"></span><button id="tundo" hidden>復原</button></div>
+
+<script>
+const $=id=>document.getElementById(id);
+document.querySelectorAll('.seg').forEach(seg=>{
+  const key=seg.dataset.seg;
+  seg.addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    seg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+    document.querySelectorAll('[data-pane^="'+key+'-"]').forEach(p=>p.classList.toggle('on',p.dataset.pane===key+'-'+b.dataset.v));
+  });
+});
+
+/* toast */
+let tt,undoFn=null;
+function toast(msg,undo){
+  $('tmsg').textContent=msg;undoFn=undo||null;$('tundo').hidden=!undo;$('toast').classList.add('on');
+  clearTimeout(tt);tt=setTimeout(()=>{$('toast').classList.remove('on');undoFn=null},undo?5000:2200);
+}
+$('tundo').onclick=()=>{if(undoFn)undoFn();$('toast').classList.remove('on');undoFn=null};
+
+/* 1 回饋 */
+let bn=0,bTimer;
+$('b1').onclick=()=>{
+  bn++;$('b1n').textContent='你按了 '+bn+' 次。（如果這是真的下單，現在已經有 '+bn+' 筆訂單了）';
+  clearTimeout(bTimer);bTimer=setTimeout(()=>{$('b1r').textContent='訂單已送出。'},2000);
+};
+$('g1').onclick=()=>{
+  const b=$('g1');b.disabled=true;b.innerHTML='<span class="spin"></span>送出中…';
+  setTimeout(()=>{b.disabled=false;b.textContent='送出訂單';$('g1n').textContent='✅ 已送出，訂單編號 #1024';toast('訂單已送出')},1500);
+};
+
+/* 2 容錯 */
+const base=['訂單 #1021','訂單 #1022','訂單 #1023'];
+let lb=[...base],lg=[...base];
+function render2(){
+  $('l2b').innerHTML=lb.map((t,i)=>'<div class="li"><span>'+t+'</span><button class="del" data-i="'+i+'">刪除</button></div>').join('')||'<p class="meta">（清單已空）</p>';
+  $('l2g').innerHTML=lg.map((t,i)=>'<div class="li"><span>'+t+'</span><button class="del" data-i="'+i+'">刪除</button></div>').join('')||'<p class="meta">（清單已空）</p>';
+}
+$('l2b').onclick=e=>{const b=e.target.closest('.del');if(!b)return;lb.splice(+b.dataset.i,1);render2()};
+$('l2g').onclick=e=>{const b=e.target.closest('.del');if(!b)return;const i=+b.dataset.i,item=lg.splice(i,1)[0];render2();
+  toast('已刪除「'+item+'」',()=>{lg.splice(i,0,item);render2()})};
+$('reset2').onclick=()=>{lb=[...base];lg=[...base];render2()};
+render2();
+
+/* 3 表單 */
+$('f3b').onsubmit=e=>{e.preventDefault();
+  const ok=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('be').value)&&/^09\d{8}$/.test($('bp').value);
+  if(ok){$('bn3').innerHTML='<div class="banner" style="background:#dcfce7;color:#166534">送出成功</div>';return}
+  $('bn3').innerHTML='<div class="banner">輸入有誤，請重新填寫。</div>';$('be').value='';$('bp').value='';
+};
+function chk(inp,msg,test,errTxt,okTxt){
+  const v=inp.value.trim(),m=$(msg);
+  if(!v){inp.className='';m.textContent='';m.className='msg';return false}
+  const ok=test(v);inp.className=ok?'okk':'bad';m.className='msg '+(ok?'o':'e');m.textContent=ok?okTxt:errTxt(v);return ok;
+}
+const vE=()=>chk($('ge'),'gem',v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v),
+  v=>!v.includes('@')?'少了 @，例如 you@example.com':'@ 後面要有網域，例如 gmail.com','✓ 格式正確');
+const vP=()=>chk($('gp'),'gpm',v=>/^09\d{8}$/.test(v),
+  v=>!/^\d+$/.test(v)?'只能輸入數字，不需要 - 或空格':!v.startsWith('09')?'手機號碼要以 09 開頭':'共 10 碼，目前 '+v.length+' 碼','✓ 格式正確');
+$('ge').onblur=vE;$('gp').onblur=vP;
+$('ge').oninput=()=>{if($('ge').className==='bad')vE()};$('gp').oninput=()=>{if($('gp').className==='bad')vP()};
+$('f3g').onsubmit=e=>{e.preventDefault();const a=vE(),b=vP();if(a&&b)toast('送出成功');else{(a?$('gp'):$('ge')).focus()}};
+
+/* 4 流程 */
+let cb=0,cg=0,sb=0;
+const stepsB=[
+  ['步驟 1／4：建立帳號','<input placeholder="Email" style="width:100%;padding:10px;margin:6px 0"><input placeholder="密碼" type="password" style="width:100%;padding:10px">'],
+  ['步驟 2／4：驗證信箱','<p class="meta">我們寄了驗證信，請到信箱點連結（這裡直接按下一步）。</p>'],
+  ['步驟 3／4：選擇主題','<label style="display:block;min-height:36px"><input type="checkbox"> 科技</label><label style="display:block;min-height:36px"><input type="checkbox"> 設計</label><label style="display:block;min-height:36px"><input type="checkbox"> 生活</label>'],
+  ['步驟 4／4：確認','<p class="meta">請確認以上資料。</p>']
+];
+function drawB(){
+  const f=$('fb');
+  if(sb>=4){f.innerHTML='<p><b>✅ 訂閱完成</b></p><p class="meta">總共花了 '+cb+' 次點擊。</p>';return}
+  f.innerHTML='<div class="dots">'+stepsB.map((_,i)=>'<i class="'+(i<=sb?'on':'')+'"></i>').join('')+'</div><b>'+stepsB[sb][0]+'</b>'+stepsB[sb][1]+'<p style="margin:10px 0 0"><button class="btn" id="nb">'+(sb==3?'完成':'下一步')+'</button></p>';
+}
+$('fb').onclick=e=>{if(e.target.closest('button')||e.target.closest('input[type=checkbox]')){cb++;$('cb').textContent='點擊 '+cb+' 次'}
+  if(e.target.closest('#nb')){sb++;drawB()}};
+function drawG(done){
+  $('fg').innerHTML=done?'<p><b>✅ 訂閱完成</b></p><p class="meta">總共花了 '+cg+' 次點擊。想調整主題，之後在信裡點連結就行。</p>':
+   '<b>訂閱每週電子報</b><input id="ge2" placeholder="you@example.com" style="width:100%;padding:12px;margin:8px 0;font-size:16px"><button class="btn" id="sg">訂閱</button>';
+}
+$('fg').onclick=e=>{if(e.target.closest('button')){cg++;$('cg').textContent='點擊 '+cg+' 次';if(e.target.id==='sg')drawG(true)}};
+$('reset4').onclick=()=>{cb=0;cg=0;sb=0;$('cb').textContent='點擊 0 次';$('cg').textContent='點擊 0 次';drawB();drawG(false)};
+drawB();drawG(false);
+
+/* 5 空狀態 */
+$('add5').onclick=()=>toast('（示範）這裡會帶你到文章列表');
+</script>
+</body>
+</html>

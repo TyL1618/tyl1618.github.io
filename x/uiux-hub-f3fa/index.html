@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>UI/UX 入門教學：總覽</title>
+<style>
+  :root{ --bg:#f7f6f2; --card:#fff; --ink:#23262b; --muted:#6b7280; --line:#e5e2d9; --accent:#4f46e5; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);line-height:1.7;font-size:16px;
+    font-family:-apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+  .wrap{max-width:860px;margin:0 auto;padding:36px 18px 72px}
+  h1{font-size:28px;margin:0 0 6px}
+  h2{font-size:18px;margin:32px 0 10px;padding-left:10px;border-left:4px solid var(--accent)}
+  .sub{color:var(--muted);margin:0 0 20px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:12px 0}
+  .cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .cmp .card{margin:0}
+  .cmp b{color:var(--accent)}
+  .links{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+  .links a{display:block;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;transition:transform .15s,box-shadow .15s,border-color .15s}
+  .links a:hover,.links a:focus-visible{transform:translateY(-3px);box-shadow:0 8px 22px rgba(79,70,229,.14);border-color:var(--accent);outline:none}
+  .links .n{font-size:13px;color:var(--accent);font-weight:700}
+  .links h3{margin:2px 0 4px;font-size:18px}
+  .links p{margin:0;font-size:14px;color:var(--muted)}
+  .steps{padding-left:20px;margin:0}
+  .steps li{margin:6px 0}
+  .foot{color:var(--muted);font-size:12.5px;margin-top:32px}
+  @media (prefers-reduced-motion:reduce){.links a{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>UI/UX 入門教學</h1>
+  <p class="sub">四個可以直接在手機上操作的小示範。邊看邊玩，比聽講更容易懂。</p>
+
+  <h2>先搞懂：UI 跟 UX 差在哪</h2>
+  <div class="cmp">
+    <div class="card"><b>UI（介面）</b><br>看得到、摸得到的部分：顏色、字體、按鈕、圖示、排版。<br><span style="color:var(--muted);font-size:14px">像餐廳的裝潢和菜單。</span></div>
+    <div class="card"><b>UX（體驗）</b><br>整個使用過程順不順：找得到嗎、做得完嗎、出錯怎麼辦、做完感覺如何。<br><span style="color:var(--muted);font-size:14px">像從進門、點餐、等餐到結帳的整個過程。</span></div>
+  </div>
+  <p style="margin-top:12px">好看但難用，是漂亮的迷宮；難看但順手，還能活。<b>兩個都好才是目標。</b></p>
+
+  <h2>互動示範</h2>
+  <div class="links">
+    <a href="../ui-good-bad-kj1s/"><div class="n">01</div><h3>UI 好壞對照</h3><p>對比度即時計算、層級、間距、表單、觸控尺寸。</p></a>
+    <a href="../ux-good-bad-gc63/"><div class="n">02</div><h3>UX 好壞對照</h3><p>回饋、復原、錯誤訊息、流程步數、空狀態，每個都能實際操作。</p></a>
+    <a href="../rwd-demo-4f8l/"><div class="n">03</div><h3>響應式設計（RWD）</h3><p>裝置模擬器、拖曳寬度，看同一個版面在手機／平板／桌機怎麼變。</p></a>
+    <a href="../states-demo-8cm4/"><div class="n">04</div><h3>元件狀態與微互動</h3><p>按鈕、輸入框的各種狀態，載入骨架屏，深色模式。</p></a>
+  </div>
+
+  <h2>怎麼玩比較有感</h2>
+  <div class="card">
+    <ol class="steps">
+      <li>每一節先看「壞」的那一邊，<b>自己找問題</b>，再切到「好」。</li>
+      <li>用手機打開：旋轉成橫向、用手指實際點點看。</li>
+      <li>用電腦打開：拉動瀏覽器視窗的寬度，或按 <kbd>F12</kbd> 開裝置模式。</li>
+      <li>想想自己最常用的 App，哪裡符合「壞」的那一邊？</li>
+    </ol>
+  </div>
+
+  <p class="foot">整理於 2026-12</p>
+</div>
+</body>
+</html>

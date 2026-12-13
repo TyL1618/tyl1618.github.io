@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>元件狀態與微互動</title>
+<style>
+  :root{ --bg:#f7f6f2; --card:#fff; --ink:#23262b; --muted:#6b7280; --line:#e5e2d9; --accent:#4f46e5; --good:#15803d; --bad:#b91c1c; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);line-height:1.7;font-size:16px;
+    font-family:-apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+  .wrap{max-width:860px;margin:0 auto;padding:0 18px 80px}
+  nav.top{display:flex;gap:6px;overflow-x:auto;padding:10px 18px;position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid var(--line);margin:0 -18px 20px}
+  nav.top a{flex:none;padding:6px 12px;border-radius:999px;text-decoration:none;color:var(--ink);font-size:14px;border:1px solid var(--line);background:var(--card)}
+  nav.top a.here{background:var(--accent);color:#fff;border-color:var(--accent)}
+  h1{font-size:26px;margin:0 0 6px}
+  h2{font-size:18px;margin:36px 0 10px;padding-left:10px;border-left:4px solid var(--accent)}
+  .sub{color:var(--muted);margin:0 0 16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:12px 0}
+  .why{font-size:14px;color:var(--muted);margin-top:10px}
+  .why b{color:var(--ink)}
+  .foot{color:var(--muted);font-size:12.5px;margin-top:32px}
+  code,kbd{background:#eceae2;padding:1px 6px;border-radius:4px;font-size:.9em}
+
+  /* 按鈕狀態 */
+  .states{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+  .states figure{margin:0;text-align:center}
+  .states figcaption{font-size:13px;color:var(--muted);margin-top:6px}
+  .b{min-height:46px;width:100%;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:#fff;font-size:15px;font-family:inherit;cursor:pointer;transition:background .15s,transform .1s,box-shadow .15s}
+  .b:hover,.b.s-hover{background:#4338ca}
+  .b:active,.b.s-active{transform:scale(.97);background:#3730a3}
+  .b:focus-visible,.b.s-focus{outline:3px solid #a5b4fc;outline-offset:2px}
+  .b:disabled{background:#e5e7eb;border-color:#e5e7eb;color:#9ca3af;cursor:not-allowed}
+  .b.s-load{background:#6366f1;cursor:progress}
+  .spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px;margin-right:6px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+
+  /* 輸入框 */
+  .inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+  .inputs label{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
+  .inputs input{width:100%;padding:11px 12px;font-size:16px;border:1px solid #d1d5db;border-radius:8px;font-family:inherit;background:#fff;color:inherit}
+  .inputs input.focus,.inputs input:focus{outline:3px solid #c7d2fe;border-color:var(--accent)}
+  .inputs input.err{border-color:var(--bad);background:#fef2f2}
+  .inputs input.ok{border-color:var(--good)}
+  .inputs input:disabled{background:#f3f4f6;color:#9ca3af}
+  .inputs .m{font-size:12px;margin-top:3px}
+  .inputs .m.e{color:var(--bad)}.inputs .m.o{color:var(--good)}
+
+  /* switch */
+  .sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0;min-height:48px}
+  .sw button{position:relative;width:52px;height:30px;border-radius:999px;border:0;background:#cbd5e1;cursor:pointer;transition:background .2s;flex:none}
+  .sw button::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+  .sw button[aria-checked=true]{background:var(--accent)}
+  .sw button[aria-checked=true]::after{transform:translateX(22px)}
+  .sw button:focus-visible{outline:3px solid #a5b4fc;outline-offset:2px}
+
+  /* skeleton */
+  .sk-row{display:flex;gap:12px;align-items:center;margin:10px 0}
+  .sk{background:linear-gradient(90deg,#e5e7eb 25%,#f3f4f6 37%,#e5e7eb 63%);background-size:400% 100%;animation:sh 1.3s ease infinite;border-radius:8px}
+  @keyframes sh{0%{background-position:100% 50%}100%{background-position:0 50%}}
+  .av{width:48px;height:48px;border-radius:50%;flex:none}
+  .ln{height:12px;margin:6px 0}
+  .real .av{background:#c7d2fe;display:flex;align-items:center;justify-content:center;font-size:22px}
+
+  /* 深色 */
+  #dm{border-radius:12px;padding:16px;transition:background .3s,color .3s;border:1px solid var(--line);background:#fff;color:#23262b}
+  #dm[data-theme=dark]{background:#111827;color:#f3f4f6;border-color:#374151}
+  #dm[data-theme=dark] .mini{background:#1f2937;border-color:#374151}
+  #dm[data-theme=dark] .muted{color:#9ca3af}
+  .mini{border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px;background:#f9fafb}
+  .muted{color:var(--muted);font-size:14px}
+
+  @media (prefers-reduced-motion:reduce){*{animation-duration:1ms!important;transition-duration:1ms!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top" aria-label="教學頁導覽">
+    <a href="../uiux-hub-f3fa/">總覽</a>
+    <a href="../ui-good-bad-kj1s/">UI 好壞</a>
+    <a href="../ux-good-bad-gc63/">UX 好壞</a>
+    <a href="../rwd-demo-4f8l/">響應式</a>
+    <a href="../states-demo-8cm4/" class="here">元件狀態</a>
+  </nav>
+
+  <h1>元件狀態與微互動</h1>
+  <p class="sub">新手設計師常常只畫「正常狀態」，但真正的產品每個元件都有一堆狀態。下面每個都可以操作。</p>
+
+  <h2>1. 按鈕的六種狀態</h2>
+  <div class="card">
+    <div class="states">
+      <figure><button class="b">預設</button><figcaption>Default</figcaption></figure>
+      <figure><button class="b s-hover">懸停</button><figcaption>Hover（滑鼠移上去）</figcaption></figure>
+      <figure><button class="b s-focus">聚焦</button><figcaption>Focus（鍵盤 Tab 到）</figcaption></figure>
+      <figure><button class="b s-active">按下</button><figcaption>Active（按住時）</figcaption></figure>
+      <figure><button class="b s-load"><span class="spin"></span>處理中</button><figcaption>Loading</figcaption></figure>
+      <figure><button class="b" disabled>停用</button><figcaption>Disabled</figcaption></figure>
+    </div>
+    <p class="why"><b>試試看：</b>用滑鼠移到「預設」上、按住它；在電腦上按 <kbd>Tab</kbd> 看焦點框。<b>手機沒有 hover</b>，所以不能把重要資訊只放在 hover 上。focus 狀態是鍵盤與無障礙使用者的導航依據，不能拿掉。</p>
+  </div>
+
+  <h2>2. 輸入框的狀態</h2>
+  <div class="card">
+    <div class="inputs">
+      <div><label>預設</label><input placeholder="請輸入"></div>
+      <div><label>聚焦</label><input class="focus" value="輸入中…"></div>
+      <div><label>錯誤</label><input class="err" value="abc"><div class="m e">請輸入有效的電子郵件</div></div>
+      <div><label>成功</label><input class="ok" value="you@example.com"><div class="m o">✓ 可以使用</div></div>
+      <div><label>停用</label><input value="不可修改" disabled></div>
+    </div>
+    <p class="why"><b>重點：</b>錯誤狀態不能只靠顏色（有色盲的人會看不出來），要搭配文字或圖示。</p>
+  </div>
+
+  <h2>3. 開關：即時、明確</h2>
+  <div class="card">
+    <div class="sw"><span>接收通知</span><button role="switch" aria-checked="true" aria-label="接收通知"></button></div>
+    <div class="sw"><span>自動儲存</span><button role="switch" aria-checked="false" aria-label="自動儲存"></button></div>
+    <p class="why"><b>為什麼用開關：</b>它的狀態一目了然（滑塊在左或右、顏色不同），而且「按下去就生效」。要「按送出才生效」的設定就該用勾選框，不要混用。</p>
+  </div>
+
+  <h2>4. 載入中：轉圈圈 vs 骨架屏</h2>
+  <div class="card">
+    <button class="b" id="reload" style="width:auto;padding:0 20px">重新載入</button>
+    <div id="skArea" style="margin-top:12px"></div>
+    <p class="why"><b>差在哪：</b>骨架屏先把「版面長什麼樣」告訴使用者，讓人覺得等得比較短，內容出現時也不會整個跳動。轉圈圈適合很短、結果形狀不確定的等待。</p>
+  </div>
+
+  <h2>5. 深色模式</h2>
+  <div class="card">
+    <div class="sw" style="margin-top:-6px"><span>深色模式</span><button role="switch" aria-checked="false" id="dmSw" aria-label="深色模式"></button></div>
+    <div id="dm" data-theme="light">
+      <b>色彩要用「變數」管理</b>
+      <div class="mini">背景、文字、邊框、卡片全部切換，不是單純反白。<div class="muted">次要文字也要維持足夠對比。</div></div>
+    </div>
+    <p class="why"><b>實務：</b>把顏色寫成變數（Figma 的 Variables ／ CSS 的 <code>--bg</code>），一組亮、一組暗，切換主題只是換一組值。CSS 可以用 <code>prefers-color-scheme</code> 預設跟隨系統。你的手機現在是：<b id="sys">—</b>。</p>
+  </div>
+
+  <h2>6. 動畫：有目的，也要能關</h2>
+  <div class="card">
+    <p style="margin-top:0">微互動（按鈕按下去縮一下、開關滑動）讓介面有「物理感」，時間通常在 100–300 毫秒。太慢像卡頓，太快看不出來。</p>
+    <p class="why" style="margin-bottom:0"><b>無障礙：</b>有些人（暈動症、前庭疾病）會因動畫不舒服，系統設定「減少動態效果」時，應該把動畫降到最低。這頁已經用 <code>prefers-reduced-motion</code> 處理了。</p>
+  </div>
+
+  <p class="foot">整理於 2026-12 · UI／UX 入門教學系列</p>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+document.querySelectorAll('[role=switch]').forEach(b=>{
+  if(b.id==='dmSw')return;
+  b.onclick=()=>b.setAttribute('aria-checked',b.getAttribute('aria-checked')!=='true');
+});
+$('dmSw').onclick=()=>{
+  const on=$('dmSw').getAttribute('aria-checked')!=='true';
+  $('dmSw').setAttribute('aria-checked',on);$('dm').dataset.theme=on?'dark':'light';
+};
+$('sys').textContent=matchMedia('(prefers-color-scheme: dark)').matches?'深色':'淺色';
+
+const skel='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px"><div><b>骨架屏</b><div class="sk-row"><div class="sk av"></div><div style="flex:1"><div class="sk ln" style="width:60%"></div><div class="sk ln"></div></div></div><div class="sk-row"><div class="sk av"></div><div style="flex:1"><div class="sk ln" style="width:50%"></div><div class="sk ln"></div></div></div></div><div><b>轉圈圈</b><div style="height:110px;display:flex;align-items:center;justify-content:center"><span class="spin" style="border-color:#c7d2fe;border-top-color:var(--accent);width:28px;height:28px;border-width:3px"></span></div></div></div>';
+const real='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px"><div class="real"><b>載入完成</b><div class="sk-row"><div class="av">🙂</div><div><b>小明</b><br><span class="muted">剛剛按了讚</span></div></div><div class="sk-row"><div class="av">🙃</div><div><b>小華</b><br><span class="muted">5 分鐘前留言</span></div></div></div><div><b>內容</b><p class="muted" style="margin-top:8px">兩種等待方式都結束了，內容在原本的位置出現。</p></div></div>';
+function load(){$('skArea').innerHTML=skel;setTimeout(()=>$('skArea').innerHTML=real,2000)}
+$('reload').onclick=load;load();
+</script>
+</body>
+</html>

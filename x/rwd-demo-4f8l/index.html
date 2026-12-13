@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>響應式設計（RWD）示範</title>
+<style>
+  :root{ --bg:#f7f6f2; --card:#fff; --ink:#23262b; --muted:#6b7280; --line:#e5e2d9; --accent:#4f46e5; --good:#15803d; --bad:#b91c1c; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);line-height:1.7;font-size:16px;
+    font-family:-apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+  .wrap{max-width:900px;margin:0 auto;padding:0 18px 80px}
+  nav.top{display:flex;gap:6px;overflow-x:auto;padding:10px 18px;position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid var(--line);margin:0 -18px 0}
+  nav.top a{flex:none;padding:6px 12px;border-radius:999px;text-decoration:none;color:var(--ink);font-size:14px;border:1px solid var(--line);background:var(--card)}
+  nav.top a.here{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .live{position:sticky;top:53px;z-index:4;background:var(--ink);color:#fff;margin:0 -18px 20px;padding:8px 18px;font-size:14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .live b{color:#a5b4fc}
+  h1{font-size:26px;margin:18px 0 6px}
+  h2{font-size:18px;margin:36px 0 10px;padding-left:10px;border-left:4px solid var(--accent)}
+  .sub{color:var(--muted);margin:0 0 16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:12px 0}
+  .why{font-size:14px;color:var(--muted);margin-top:10px}
+  .why b{color:var(--ink)}
+  .foot{color:var(--muted);font-size:12.5px;margin-top:32px}
+  code{background:#eceae2;padding:1px 5px;border-radius:4px;font-size:.9em}
+  pre{background:#1f2937;color:#e5e7eb;padding:12px 14px;border-radius:10px;overflow-x:auto;font-size:13px;line-height:1.55;margin:8px 0}
+  .btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:15px;font-family:inherit;cursor:pointer}
+  .btn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+
+  /* 本頁自己的響應式示範：欄數隨寬度變 */
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .tiles div{background:#eef2ff;border:1px solid #c7d2fe;border-radius:10px;padding:18px 10px;text-align:center;font-weight:700;color:#3730a3}
+
+  /* simulator */
+  #simWrap{background:#d9dbe1;border-radius:12px;padding:12px;overflow:hidden}
+  #simBox{transform-origin:top left}
+  #sim{border:0;background:#fff;display:block;height:520px;border-radius:6px;box-shadow:0 2px 14px rgba(0,0,0,.2)}
+  input[type=range]{width:100%;min-height:36px}
+
+  /* fixed vs fluid */
+  .scrollbox{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+  .fixed{width:900px;background:#fee2e2;padding:14px;color:var(--bad);font-weight:700}
+  .fluid{background:#dcfce7;padding:14px;color:var(--good);font-weight:700}
+
+  #fs{font-size:clamp(18px,4vw,40px);font-weight:700;line-height:1.3;margin:6px 0}
+  table{width:100%;border-collapse:collapse;font-size:14px;background:#fff}
+  th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{background:#faf9f5}
+  .scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top" aria-label="教學頁導覽">
+    <a href="../uiux-hub-f3fa/">總覽</a>
+    <a href="../ui-good-bad-kj1s/">UI 好壞</a>
+    <a href="../ux-good-bad-gc63/">UX 好壞</a>
+    <a href="../rwd-demo-4f8l/" class="here">響應式</a>
+    <a href="../states-demo-8cm4/">元件狀態</a>
+  </nav>
+  <div class="live" aria-live="off"><span>目前視窗寬度 <b id="w">—</b> px</span><span>判定：<b id="dev">—</b></span></div>
+
+  <h1>響應式設計（RWD）</h1>
+  <p class="sub">同一份網頁，在手機、平板、桌機自動換成最適合的排法。<b>你現在看的這頁本身就是示範</b>：旋轉手機、或在電腦上拉動視窗寬度，上面的數字和下面的格子都會跟著變。</p>
+
+  <h2>1. 這頁正在變：格子數量</h2>
+  <div class="card">
+    <div class="tiles"><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div></div>
+    <p class="why" style="margin-bottom:0"><b>寫法只有一行：</b><code>grid-template-columns: repeat(auto-fit, minmax(150px, 1fr))</code>。意思是「每格至少 150px，放得下就多放幾欄」，連 media query 都不用寫。</p>
+  </div>
+
+  <h2>2. 裝置模擬器</h2>
+  <div class="card">
+    <p style="margin-top:0">下面是一個迷你網站，裝在獨立視窗裡。選裝置或拖曳滑桿，觀察導覽列、卡片欄數、字級怎麼變。</p>
+    <div class="bar">
+      <button class="btn" data-w="375">📱 手機 375</button>
+      <button class="btn" data-w="768">📋 平板 768</button>
+      <button class="btn" data-w="1280">🖥 桌機 1280</button>
+    </div>
+    <label style="font-size:14px">模擬寬度：<b id="sv">375</b> px</label>
+    <input type="range" id="sr" min="280" max="1280" value="375">
+    <div id="simWrap"><div id="simBox"><iframe id="sim" title="響應式模擬畫面" sandbox="allow-scripts"></iframe></div></div>
+    <p class="why"><b>斷點（breakpoint）：</b>這個迷你網站設了兩個斷點，640 px 以下導覽列收成漢堡選單、卡片 1 欄；640～960 px 卡片 2 欄；960 px 以上 3 欄。</p>
+  </div>
+
+  <h2>3. 壞：固定寬度　vs　好：流動寬度</h2>
+  <div class="card">
+    <p style="margin-top:0">壞的做法：把寬度寫死成 900px。在手機上必須左右捲動，非常難用（這也是 2010 年代很多網站的樣子）。</p>
+    <div class="scrollbox"><div class="fixed">我被寫死 900px，窄螢幕只能左右拖 →→→</div></div>
+    <p>好的做法：寬度用百分比或 <code>max-width</code>，隨容器縮放。</p>
+    <div class="fluid">我會自動縮放，永遠剛好塞進螢幕</div>
+  </div>
+
+  <h2>4. 流動字級：clamp()</h2>
+  <div class="card">
+    <div id="fs">字會隨螢幕寬度平滑變大變小</div>
+    <p class="why" style="margin-top:0">目前 <b id="fsv">—</b> px。<code>font-size: clamp(18px, 4vw, 40px)</code> ＝「最小 18、理想是視窗寬的 4%、最大 40」。手機不會太大、桌機不會太小，不用寫一堆斷點。</p>
+  </div>
+
+  <h2>5. 常用技術速查</h2>
+  <div class="scroll"><table>
+    <tr><th>技術</th><th>用途</th><th>範例</th></tr>
+    <tr><td>viewport meta</td><td>沒有它，手機會把網頁縮成桌機版再縮小顯示</td><td><code>&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;</code></td></tr>
+    <tr><td>Media Query</td><td>依寬度套用不同樣式</td><td><code>@media (max-width: 640px) { … }</code></td></tr>
+    <tr><td>Flexbox / Grid</td><td>排版會自動換行、分欄（＝ Figma 的 Auto Layout）</td><td><code>display:grid; gap:16px</code></td></tr>
+    <tr><td>相對單位</td><td>用 %、rem、vw 而不是 px</td><td><code>width: 100%; max-width: 860px</code></td></tr>
+    <tr><td>彈性圖片</td><td>圖片不要撐破版面</td><td><code>img { max-width:100%; height:auto }</code></td></tr>
+    <tr><td>Mobile First</td><td>先寫手機版，再往大螢幕加規則</td><td><code>@media (min-width: 960px)</code></td></tr>
+    <tr><td>觸控尺寸</td><td>手機按鈕至少 44px</td><td><code>min-height: 44px</code></td></tr>
+    <tr><td>Container Query</td><td>依「元件容器」而不是整個視窗變化</td><td><code>@container (min-width: 400px)</code></td></tr>
+  </table></div>
+  <p class="why"><b>設計師要帶走的：</b>設計稿至少要給手機＋桌機兩種尺寸，並標清楚「什麼時候換排法」。在 Figma 用 Auto Layout 加 Constraints，就是在練習這件事。</p>
+
+  <p class="foot">整理於 2026-12 · UI／UX 入門教學系列</p>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+/* 即時寬度 */
+function upd(){
+  const w=innerWidth;$('w').textContent=w;
+  $('dev').textContent=w<640?'手機':w<960?'平板':'桌機';
+  $('fsv').textContent=Math.round(parseFloat(getComputedStyle($('fs')).fontSize));
+}
+addEventListener('resize',upd);upd();
+
+/* 迷你網站 */
+const SITE=`<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:#1f2937}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;background:#4f46e5;color:#fff}
+header b{font-size:18px}nav a{color:#fff;text-decoration:none;margin-left:18px;font-size:15px}
+#burger{display:none;background:none;border:0;color:#fff;font-size:24px;min-height:44px;min-width:44px}
+.hero{padding:clamp(24px,6vw,64px) 20px;background:#eef2ff;text-align:center}
+.hero h1{margin:0 0 8px;font-size:clamp(22px,5vw,44px)}.hero p{margin:0;color:#4b5563}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:20px}
+.c{border:1px solid #e5e7eb;border-radius:12px;padding:16px}.c i{display:block;height:70px;background:#c7d2fe;border-radius:8px;margin-bottom:10px}
+footer{padding:16px;text-align:center;background:#1f2937;color:#9ca3af;font-size:13px}
+@media(max-width:960px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){nav{display:none}#burger{display:block}.grid{grid-template-columns:1fr}nav.open{display:flex;flex-direction:column;position:absolute;top:60px;left:0;right:0;background:#3730a3;padding:8px 20px}nav.open a{margin:0;padding:12px 0}}
+</style></head><body>
+<header><b>MyShop</b><button id="burger" aria-label="選單" onclick="document.querySelector('nav').classList.toggle('open')">☰</button><nav><a href="#">首頁</a><a href="#">商品</a><a href="#">關於</a><a href="#">聯絡</a></nav></header>
+<div class="hero"><h1>歡迎來到 MyShop</h1><p>文字大小會隨螢幕調整</p></div>
+<div class="grid"><div class="c"><i></i><b>商品 A</b><br>簡短描述</div><div class="c"><i></i><b>商品 B</b><br>簡短描述</div><div class="c"><i></i><b>商品 C</b><br>簡短描述</div><div class="c"><i></i><b>商品 D</b><br>簡短描述</div><div class="c"><i></i><b>商品 E</b><br>簡短描述</div><div class="c"><i></i><b>商品 F</b><br>簡短描述</div></div>
+<footer>© MyShop</footer></body></html>`;
+$('sim').srcdoc=SITE;
+function setW(w){
+  w=Math.max(280,Math.min(1280,+w));$('sr').value=w;$('sv').textContent=w;
+  const avail=$('simWrap').clientWidth-24,s=Math.min(1,avail/w);
+  $('sim').style.width=w+'px';
+  $('simBox').style.transform='scale('+s+')';
+  $('simBox').style.width=w+'px';
+  $('simWrap').style.height=(520*s+24)+'px';
+  document.querySelectorAll('[data-w]').forEach(b=>b.classList.toggle('on',+b.dataset.w===w));
+}
+document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>setW(b.dataset.w));
+$('sr').oninput=e=>setW(e.target.value);
+addEventListener('resize',()=>setW($('sr').value));
+setW(375);
+</script>
+</body>
+</html>
