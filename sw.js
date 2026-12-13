@@ -6,6 +6,7 @@
 //
 // 刻意不碰的東西：
 //   exam/           線上考卷系統自成一格，不快取、不攔截（見 DEVDOC）
+//   memory/         舊版手刻個人網站（紀念版，隱藏不公開），自成一格；含數 MB 大圖，不快取
 //   跨網域請求      Cloudflare 統計等，一律不攔截
 //   sitemap／robots 給爬蟲看的，不需要離線
 
@@ -39,7 +40,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   const path = url.pathname.slice(BASE.length - 1);       // 去掉 base，剩 '/exam/…' 這種
-  if (path.startsWith('/exam/') || path === '/sw.js' || path === '/sitemap.xml' || path === '/robots.txt') return;
+  if (path.startsWith('/exam/') || path.startsWith('/memory/') || path === '/sw.js' || path === '/sitemap.xml' || path === '/robots.txt') return;
 
   e.respondWith(
     // GitHub Pages 預設讓瀏覽器快取 10 分鐘，這裡強制向伺服器確認有沒有新版
