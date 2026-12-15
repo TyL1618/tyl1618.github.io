@@ -1,6 +1,13 @@
 {
   "exams": [
     {
+      "id": "1222",
+      "title": "2026/12/22",
+      "scope": "第六課：單字・片語・文法（Instead of / instead、強調句 It is … that …）",
+      "questionCount": 40,
+      "locked": true
+    },
+    {
       "id": "1215",
       "title": "2026/12/15",
       "scope": "第五課：單字・片語・文法（Some… Others… Still others…、分詞構句）",
