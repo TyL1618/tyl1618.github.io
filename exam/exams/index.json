@@ -1,6 +1,13 @@
 {
   "exams": [
     {
+      "id": "1215",
+      "title": "2026/12/15",
+      "scope": "第五課：單字・片語・文法（Some… Others… Still others…、分詞構句）",
+      "questionCount": 40,
+      "file": "exams/1215.json"
+    },
+    {
       "id": "1201",
       "title": "2026/12/01",
       "scope": "第二次段考模擬卷：單字書 U21～23＋第三、四課（仿段考題型，不含雜誌與手寫題）",
