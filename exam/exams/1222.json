@@ -1,0 +1,450 @@
+{
+  "id": "1222",
+  "title": "2026/12/22",
+  "scope": "第六課：單字・片語・文法（Instead of / instead、強調句 It is … that …）",
+  "questionCount": 40,
+  "shuffleOptions": false,
+  "questions": [
+    {
+      "id": 1,
+      "category": "單字",
+      "sentence": "The teacher praised the children for their good ___ during the museum visit.",
+      "options": [
+        "behave",
+        "belief",
+        "behalf",
+        "behavior"
+      ]
+    },
+    {
+      "id": 2,
+      "category": "單字",
+      "sentence": "The little boy promised to ___ well at his aunt's wedding.",
+      "options": [
+        "believe",
+        "behave",
+        "behold",
+        "behind"
+      ]
+    },
+    {
+      "id": 3,
+      "category": "單字",
+      "sentence": "A red flashing light is a ___ that a train is coming.",
+      "options": [
+        "single",
+        "signature",
+        "signal",
+        "silence"
+      ]
+    },
+    {
+      "id": 4,
+      "category": "單字",
+      "sentence": "Fortunately, no one was hurt in the car ___ on the highway.",
+      "options": [
+        "accent",
+        "access",
+        "accident",
+        "account"
+      ]
+    },
+    {
+      "id": 5,
+      "category": "單字",
+      "sentence": "Reading English news every day can help you ___ your vocabulary.",
+      "options": [
+        "prove",
+        "approve",
+        "remove",
+        "improve"
+      ]
+    },
+    {
+      "id": 6,
+      "category": "單字",
+      "sentence": "The teacher noticed a great ___ in Mary's speaking after the summer class.",
+      "options": [
+        "movement",
+        "improvement",
+        "agreement",
+        "statement"
+      ]
+    },
+    {
+      "id": 7,
+      "category": "單字",
+      "sentence": "For your ___, please keep your seat belt fastened during the flight.",
+      "options": [
+        "safety",
+        "safe",
+        "safely",
+        "sadly"
+      ]
+    },
+    {
+      "id": 8,
+      "category": "單字",
+      "sentence": "The students will ___ a short play for their parents on Friday.",
+      "options": [
+        "inform",
+        "perform",
+        "reform",
+        "transform"
+      ]
+    },
+    {
+      "id": 9,
+      "category": "單字",
+      "sentence": "The singer's ___ was so wonderful that the audience stood up and clapped.",
+      "options": [
+        "perform",
+        "performer",
+        "performance",
+        "perfume"
+      ]
+    },
+    {
+      "id": 10,
+      "category": "單字",
+      "sentence": "In science class, we did an ___ to see what happens when ice meets salt.",
+      "options": [
+        "experience",
+        "expression",
+        "exhibition",
+        "experiment"
+      ]
+    },
+    {
+      "id": 11,
+      "category": "單字",
+      "sentence": "Taking the ___ is faster than taking a bus during rush hour.",
+      "options": [
+        "subject",
+        "suburb",
+        "subway",
+        "subtitle"
+      ]
+    },
+    {
+      "id": 12,
+      "category": "單字",
+      "sentence": "The school will ___ a survey to find out what students want for lunch.",
+      "options": [
+        "contact",
+        "construct",
+        "conduct",
+        "conserve"
+      ]
+    },
+    {
+      "id": 13,
+      "category": "單字",
+      "sentence": "My ___ this year is to read at least twenty books.",
+      "options": [
+        "gold",
+        "goal",
+        "goat",
+        "goods"
+      ]
+    },
+    {
+      "id": 14,
+      "category": "單字",
+      "sentence": "Please stand on the right side of the ___ so that others can walk past.",
+      "options": [
+        "escalator",
+        "elevator",
+        "escape",
+        "elbow"
+      ]
+    },
+    {
+      "id": 15,
+      "category": "單字",
+      "sentence": "A ___ tree in the forest has stood there for more than a thousand years.",
+      "options": [
+        "giant",
+        "gentle",
+        "glad",
+        "grim"
+      ]
+    },
+    {
+      "id": 16,
+      "category": "單字",
+      "sentence": "The new stadium is ___; it can hold more than 80,000 people.",
+      "options": [
+        "enough",
+        "entire",
+        "empty",
+        "enormous"
+      ]
+    },
+    {
+      "id": 17,
+      "category": "單字",
+      "sentence": "The restaurant's new menu has many ___ dishes that make people want to try them.",
+      "options": [
+        "appealed",
+        "appeal",
+        "appealingly",
+        "appealing"
+      ]
+    },
+    {
+      "id": 18,
+      "category": "單字",
+      "sentence": "Cartoons like this don't ___ to adults as much as they do to children.",
+      "options": [
+        "appear",
+        "appoint",
+        "appeal",
+        "approve"
+      ]
+    },
+    {
+      "id": 19,
+      "category": "單字",
+      "sentence": "A good coach knows how to ___ players to practice harder.",
+      "options": [
+        "motion",
+        "mention",
+        "measure",
+        "motivate"
+      ]
+    },
+    {
+      "id": 20,
+      "category": "單字",
+      "sentence": "Tim is smart, but he lacks the ___ to finish his homework on time.",
+      "options": [
+        "motivate",
+        "motivated",
+        "emotion",
+        "motivation"
+      ]
+    },
+    {
+      "id": 21,
+      "category": "單字",
+      "sentence": "It was just an ___ Monday until a strange package arrived at my door.",
+      "options": [
+        "ordinary",
+        "ordinarily",
+        "original",
+        "organized"
+      ]
+    },
+    {
+      "id": 22,
+      "category": "單字",
+      "sentence": "Swimming and hiking are popular outdoor ___ in summer.",
+      "options": [
+        "active",
+        "activities",
+        "actively",
+        "actions"
+      ]
+    },
+    {
+      "id": 23,
+      "category": "單字",
+      "sentence": "A small ___ from the campfire landed on the dry grass and started a fire.",
+      "options": [
+        "speck",
+        "spoon",
+        "spare",
+        "spark"
+      ]
+    },
+    {
+      "id": 24,
+      "category": "單字",
+      "sentence": "Try to stay ___ even when things don't go the way you planned.",
+      "options": [
+        "negative",
+        "possible",
+        "positive",
+        "polite"
+      ]
+    },
+    {
+      "id": 25,
+      "category": "片語",
+      "sentence": "After the new teacher arrived, the atmosphere of our class changed ___ the better.",
+      "options": [
+        "to",
+        "for",
+        "in",
+        "at"
+      ]
+    },
+    {
+      "id": 26,
+      "category": "片語",
+      "sentence": "Eating too much sugar every day can ___ health problems such as tooth decay.",
+      "options": [
+        "lead to",
+        "lead in",
+        "lead for",
+        "lead at"
+      ]
+    },
+    {
+      "id": 27,
+      "category": "片語",
+      "sentence": "When the rain got heavier, we ___ for the nearest cafe.",
+      "options": [
+        "headed",
+        "hopped",
+        "hid",
+        "held"
+      ]
+    },
+    {
+      "id": 28,
+      "category": "片語",
+      "sentence": "The price of vegetables always ___ after a typhoon.",
+      "options": [
+        "goes on",
+        "goes up",
+        "goes off",
+        "goes by"
+      ]
+    },
+    {
+      "id": 29,
+      "category": "片語",
+      "sentence": "We missed the last bus, so we ___ up walking home.",
+      "options": [
+        "stood",
+        "ended",
+        "gave",
+        "got"
+      ]
+    },
+    {
+      "id": 30,
+      "category": "片語",
+      "sentence": "Ever since he started exercising, Tom's health has changed for the ___.",
+      "options": [
+        "better",
+        "best",
+        "good",
+        "well"
+      ]
+    },
+    {
+      "id": 31,
+      "category": "文法",
+      "sentence": "___ taking a taxi, we decided to walk to the station.",
+      "options": [
+        "Instead",
+        "Because of",
+        "Instead of",
+        "Except"
+      ]
+    },
+    {
+      "id": 32,
+      "category": "文法",
+      "sentence": "I ordered a salad ___ a hamburger.",
+      "options": [
+        "instead",
+        "rather",
+        "besides",
+        "instead of"
+      ]
+    },
+    {
+      "id": 33,
+      "category": "文法",
+      "sentence": "Lisa didn't go to the party. ___, she stayed home to study.",
+      "options": [
+        "Instead of",
+        "Rather",
+        "Even though",
+        "Instead"
+      ]
+    },
+    {
+      "id": 34,
+      "category": "文法",
+      "sentence": "Instead of ___ a new bike, Jim saved the money for his trip.",
+      "options": [
+        "buy",
+        "to buy",
+        "buying",
+        "bought"
+      ]
+    },
+    {
+      "id": 35,
+      "category": "文法",
+      "sentence": "My brother didn't watch TV last night. He played the piano ___.",
+      "options": [
+        "instead",
+        "instead of",
+        "rather than",
+        "than"
+      ]
+    },
+    {
+      "id": 36,
+      "category": "文法",
+      "sentence": "It was my sister ___ broke the vase, not me.",
+      "options": [
+        "which",
+        "who",
+        "what",
+        "whose"
+      ]
+    },
+    {
+      "id": 37,
+      "category": "文法",
+      "sentence": "It was in 2019 ___ my family moved to Taichung.",
+      "options": [
+        "that",
+        "what",
+        "where",
+        "why"
+      ]
+    },
+    {
+      "id": 38,
+      "category": "文法",
+      "sentence": "It was the red dress ___ Jenny bought at the night market.",
+      "options": [
+        "who",
+        "that",
+        "what",
+        "whom"
+      ]
+    },
+    {
+      "id": 39,
+      "category": "文法",
+      "sentence": "___ was last Friday that the typhoon hit the east coast.",
+      "options": [
+        "That",
+        "This",
+        "It",
+        "There"
+      ]
+    },
+    {
+      "id": 40,
+      "category": "文法",
+      "sentence": "It was when I got to the station ___ I noticed my phone was gone.",
+      "options": [
+        "that",
+        "what",
+        "which",
+        "who"
+      ]
+    }
+  ],
+  "secret": "W3siYW5zd2VyIjozLCJ6aCI6IuiAgeW4q+eoseiumuWtqeWtkOWAkeWcqOWPg+ingOWNmueJqemkqOaZgueahOiJr+WlveihjOeCuuOAgiIsIm5vdGUiOiJiZWhhdmlvcu+8iG4uIFtDLCBVXSDooYzngrrvvIxTWU4gYWN0LCBhY3Rpb27vvJvoi7HlvI/mi7zms5UgYmVoYXZpb3Vy77yJ77ybZ29vZCBiZWhhdmlvciDoia/lpb3nmoTooYzngrrjgIJiZWhhdmUg5piv5YuV6Kme77yM5LiN6IO95pS+5ZyoIHRoZWlyIGdvb2Qg5b6M6Z2i55W25ZCN6Kme77ybYmVsaWVm77yI5L+h5b+177yJ44CBYmVoYWxm77yI5Luj6KGo77yb5Yip55uK77yJ54K65b2i6L+R5a2X44CCIn0seyJhbnN3ZXIiOjEsInpoIjoi5bCP55S35a2p562U5oeJ5Zyo6Zi/5aeo55qE5ama56au5LiK6KaB5LmW5LmW5a6I6KaP55+p44CCIiwibm90ZSI6ImJlaGF2Ze+8iHZpLiDooYzngrroiInmraLvvIxTWU4gYWN077yJ77ybYmVoYXZlIHdlbGwg6KGo54++6Imv5aW944CB5a6I6KaP55+p44CC5ZCN6Kme5pivIGJlaGF2aW9y44CCYmVsaWV2Ze+8iOebuOS/oe+8ieOAgWJlaG9sZO+8iOeci+WTqu+8ieOAgWJlaGluZO+8iOWcqOKApuKApuW+jOmdou+8iemDveaYryBiZS0g6ZaL6aCt55qE5b2i6L+R5a2X44CCIn0seyJhbnN3ZXIiOjIsInpoIjoi57SF54eI6ZaD54iN5piv54Gr6LuK5Y2z5bCH6YCa6YGO55qE5L+h6Jmf44CCIiwibm90ZSI6InNpZ25hbO+8iG4uIFtDXSDkv6HomZ/vvIxTWU4gc2lnbu+8m+eUqOWLleS9nOOAgeiBsumfs+OAgeeHiOWFieWCs+mBlOioiuaBr+eahOadseilv++8ie+8m2EgdHJhZmZpYyBzaWduYWwg5Lqk6YCa6Jmf6KqM44CCc2luZ2xl77yI5Zau5LiA55qE77yJ44CBc2lnbmF0dXJl77yI57C95ZCN77yJ44CBc2lsZW5jZe+8iOWuiemdnO+8iemDveaYryBzaS0g6ZaL6aCt55qE5b2i6L+R5a2X44CCIn0seyJhbnN3ZXIiOjIsInpoIjoi5bm45aW95rKS5pyJ5Lq65Zyo6auY6YCf5YWs6Lev55qE6LuK56aN5Lit5Y+X5YK344CCIiwibm90ZSI6ImFjY2lkZW5077yIbi4gW0NdIOaEj+Wklu+8m+i7iuemje+8ie+8m2EgY2FyIGFjY2lkZW50IOi7iuemjeOAgWJ5IGFjY2lkZW50IOaEj+WkluWcsOOAgmFjY2VudO+8iOWPo+mfs++8ieOAgWFjY2Vzc++8iOaOpei/ke+8m+S9v+eUqOasiu+8ieOAgWFjY291bnTvvIjluLPmiLbvvJvoqqrmmI7vvInnmobngrogYWMtIOmWi+mgreeahOW9oui/keWtl+OAgiJ9LHsiYW5zd2VyIjozLCJ6aCI6Iuavj+WkqeiugOiLseaWh+aWsOiBnuWPr+S7peW5q+WKqeS9oOWinumAsuWtl+W9memHj+OAgiIsIm5vdGUiOiJpbXByb3Zl77yIdnQuLCB2aS4g5pS55ZaE77yb5pS56YCy77yMU1lOIGVuaGFuY2XvvInvvJtpbXByb3ZlIG9uZSdzIEVuZ2xpc2gg5aKe6YCy6Iux5paH44CC5ZCN6Kme5pivIGltcHJvdmVtZW5044CCcHJvdmXvvIjorYnmmI7vvInjgIFhcHByb3Zl77yI5om55YeG77yJ44CBcmVtb3Zl77yI56e76Zmk77yJ6YO95pivIC1wcm92ZSAvIC1tb3ZlIOeahOW9oui/keWtl+OAgiJ9LHsiYW5zd2VyIjoxLCJ6aCI6IuiAgeW4q+azqOaEj+WIsOeRquiOieS4iuWujOaakeacn+ePreW+jO+8jOWPo+iqnuacieW+iOWkp+eahOmAsuatpeOAgiIsIm5vdGUiOiJpbXByb3ZlbWVudO+8iG4uIFtDLCBVXSDmlLnlloTvvJvmlLnpgLLvvInvvJttYWtlIGFuIGltcHJvdmVtZW50IGluIC4uLiDlnKjigKbigKbmnInpgLLmraXjgIJtb3ZlbWVudO+8iOmBi+WLle+8m+enu+WLle+8ieOAgWFncmVlbWVudO+8iOWNlOitsO+8ieOAgXN0YXRlbWVudO+8iOmZs+i/sO+8ieeahuS7pSAtbWVudCDntZDlsL7vvIzmmK/lrZflsL7pmbfpmLHjgIIifSx7ImFuc3dlciI6MCwiemgiOiLngrrkuobmgqjnmoTlronlhajvvIzpo5vooYzmnJ/plpPoq4vnuavlpb3lronlhajluLbjgIIiLCJub3RlIjoic2FmZXR577yIbi4gW1VdIOWuieWFqO+8jFNZTiBzZWN1cml0ee+8ie+8m2ZvciBvbmUncyBzYWZldHkg54K65LqG5p+Q5Lq655qE5a6J5YWo44CCc2FmZSDmmK/lvaLlrrnoqZ7jgIFzYWZlbHkg5piv5Ymv6Kme77yM6YO95LiN6IO95pS+5ZyoIHlvdXIg5b6M6Z2i55W25ZCN6Kme77ybc2FkbHnvvIjlj6/mgrLlnLDvvInngrrlvaLov5HlrZfjgIIifSx7ImFuc3dlciI6MSwiemgiOiLlrbjnlJ/lgJHmmJ/mnJ/kupTopoHngrrniLbmr43ooajmvJTkuIDpvaPnn63liofjgIIiLCJub3RlIjoicGVyZm9ybe+8iHZ0LiDooajmvJTvvJvln7fooYzvvInvvJtwZXJmb3JtIGEgcGxheSDmvJTlh7rmiLLliofjgILlkI3oqZ4gcGVyZm9ybWFuY2XvvIjooajmvJTvvJvooajnj77vvInjgIJpbmZvcm3vvIjpgJrnn6XvvInjgIFyZWZvcm3vvIjmlLnpnanvvInjgIF0cmFuc2Zvcm3vvIjovYnororvvInpg73lkKsgLWZvcm3vvIzmmK/lvaLov5HpmbfpmLHjgIIifSx7ImFuc3dlciI6MiwiemgiOiLmrYzmiYvnmoTooajmvJTlpKrnsr7lvankuobvvIzop4DnnL7pg73nq5notbfkvobpvJPmjozjgIIiLCJub3RlIjoicGVyZm9ybWFuY2XvvIhuLiBbQywgVV0g6KGo5ryU77yb6KGo54++77yJ77ybYSBsaXZlIHBlcmZvcm1hbmNlIOePvuWgtOihqOa8lOOAgnBlcmZvcm0g5piv5YuV6Kme77ybcGVyZm9ybWVy77yI6KGo5ryU6ICF77yJ5piv5Lq677yM5LiN6IO96Kqq44CM5q2M5omL55qE6KGo5ryU6ICF44CN77ybcGVyZnVtZe+8iOmmmeawtO+8ieaYr+W9oui/keWtl+OAgiJ9LHsiYW5zd2VyIjozLCJ6aCI6IuWcqOiHqueEtuiqsuS4iu+8jOaIkeWAkeWBmuS6huS4gOWAi+Wvpumpl++8jOeci+eci+WGsOmBh+WIsOm5veacg+eZvOeUn+S7gOm6vOS6i+OAgiIsIm5vdGUiOiJleHBlcmltZW5077yIbi4gW0NdIOWvpumpl++8m2EgdGVzdCBkb25lIHRvIG9ic2VydmUgdGhlIHJlc3VsdCBvciBkaXNjb3ZlciBzb21ldGhpbmcgbmV377yJ77ybZG8gLyBjb25kdWN0IGFuIGV4cGVyaW1lbnQg5YGa5a+m6amX44CCZXhwZXJpZW5jZe+8iOe2k+mpl++8ieOAgWV4cHJlc3Npb27vvIjooajpgZTvvInjgIFleGhpYml0aW9u77yI5bGV6Ka977yJ55qG54K6IGV4LSDplovpoK3nmoTlvaLov5HlrZfjgIIifSx7ImFuc3dlciI6MiwiemgiOiLlsJbls7DmmYLmrrXmkK3lnLDpkLXmr5TmkK3lhazou4rlv6vjgIIiLCJub3RlIjoic3Vid2F577yIbi4gW0NdIOWcsOmQte+8jFNZTiB0dWJlLCB1bmRlcmdyb3VuZCwgbWV0cm/vvInvvJt0YWtlIHRoZSBzdWJ3YXkg5pCt5Zyw6ZC144CCc3ViamVjdO+8iOenkeebru+8m+S4u+mhjO+8ieOAgXN1YnVyYu+8iOmDiuWNgO+8ieOAgXN1YnRpdGxl77yI5a2X5bmV77yJ6YO95pivIHN1Yi0g6ZaL6aCt55qE5b2i6L+R5a2X44CCIn0seyJhbnN3ZXIiOjIsInpoIjoi5a245qCh5bCH6YCy6KGM5LiA6aCF6Kq/5p+l77yM5LqG6Kej5a2455Sf5Y2I6aSQ5oOz5ZCD5LuA6bq844CCIiwibm90ZSI6ImNvbmR1Y3TvvIh2dC4g5Z+36KGM77yb5a+m5pa977yMU1lOIGNhcnJ5IG91dO+8ie+8m2NvbmR1Y3QgYSBzdXJ2ZXkgLyBhbiBleHBlcmltZW50IOmAsuihjOiqv+afpe+8j+Wvpumpl+OAgmNvbnRhY3TvvIjoga/ntaHvvInjgIFjb25zdHJ1Y3TvvIjlu7rpgKDvvInjgIFjb25zZXJ2Ze+8iOS/neWtmO+8ieeahueCuiBjb24tIOmWi+mgreeahOW9oui/keWtl+OAgiJ9LHsiYW5zd2VyIjoxLCJ6aCI6IuaIkeS7iuW5tOeahOebruaomeaYr+iHs+WwkeiugOS6jOWNgeacrOabuOOAgiIsIm5vdGUiOiJnb2Fs77yIbi4gW0NdIOebruaome+8jFNZTiBhaW0sIHRhcmdldO+8ie+8m2FjaGlldmUgLyByZWFjaCBhIGdvYWwg6YGU5oiQ55uu5qiZ44CCZ29sZO+8iOm7g+mHke+8ieOAgWdvYXTvvIjlsbHnvorvvInjgIFnb29kc++8iOWVhuWTge+8ieeCuiBnby0g6ZaL6aCt55qE5b2i6L+R5a2X44CCIn0seyJhbnN3ZXIiOjAsInpoIjoi6KuL56uZ5Zyo5omL5om25qKv55qE5Y+z5YG077yM6K6T5YW25LuW5Lq65Y+v5Lul6YCa6KGM44CCIiwibm90ZSI6ImVzY2FsYXRvcu+8iG4uIFtDXSDpm7vmibbmoq/vvJthIHNldCBvZiBtb3Zpbmcgc3RhaXJz77yJ77ybdGFrZSB0aGUgZXNjYWxhdG9yIOaQreaJi+aJtuair+OAgmVsZXZhdG9y77yI6Zu75qKv77yJ5piv566x5Z6L55qE5Y2H6ZmN5qmf77yM5LiN6IO956uZ5Zyo5peB6YKK6K6T5Lq66LWw6YGO77ybZXNjYXBl77yI6YCD6ISr77yJ44CBZWxib3fvvIjmiYvogpjvvInngrrlvaLov5HlrZfjgIIifSx7ImFuc3dlciI6MCwiemgiOiLmo67mnpfoo6HmnInkuIDmo7Xlt6jlpKfnmoTmqLnvvIzlt7LntpPnn5fnq4vkuobkuIDljYPlpJrlubTjgIIiLCJub3RlIjoiZ2lhbnTvvIhhZGouIOW3qOWkp+eahO+8jFNZTiBodWdlLCBnaWdhbnRpYywgZW5vcm1vdXPvvJtuLiBbQ10g5beo5Lq677yJ77ybYSBnaWFudCB0cmVlIOW3qOacqOOAgmdlbnRsZe+8iOa6q+WSjOeahO+8ieOAgWdsYWTvvIjpq5joiIjnmoTvvInjgIFncmlt77yI5Zq05bO755qE77yJ55qG54K65Zau6Z+z56+AIGcg6ZaL6aCt55qE5b2i5a656Kme77yM6Kqe5oSP5LiN56ym44CCIn0seyJhbnN3ZXIiOjMsInpoIjoi6YCZ5bqn5paw6auU6IKy5aC06Z2e5bi46b6Q5aSn77yM5Y+v5Lul5a6557SN5YWr6JCs5aSa5Lq644CCIiwibm90ZSI6ImVub3Jtb3Vz77yIYWRqLiDpvpDlpKfnmoTvvIxTWU4gZ2lhbnQsIGdpZ2FudGljLCBodWdl77yJ77ybYW4gZW5vcm1vdXMgYW1vdW50IG9mIC4uLiDlpKfph4/nmoTigKbigKbjgIJlbm91Z2jvvIjotrPlpKDnmoTvvInjgIFlbnRpcmXvvIjmlbTlgIvnmoTvvInjgIFlbXB0ee+8iOepuueahO+8ieeahueCuiBlIOmWi+mgreeahOW9oui/keWtl++8jOiqnuaEj+S4jeWQiOOAgiJ9LHsiYW5zd2VyIjozLCJ6aCI6IumAmeWutumkkOW7s+eahOaWsOiPnOWWruacieioseWkmuWQuOW8leS6uueahOiPnOiJsu+8jOiuk+S6uuaDs+WYl+ippueci+eci+OAgiIsIm5vdGUiOiJhcHBlYWxpbmfvvIhhZGouIOWQuOW8leS6uueahO+8jFNZTiBhdHRyYWN0aXZl77yJ77ybYmUgYXBwZWFsaW5nIHRvIHNiIOWwjeafkOS6uuacieWQuOW8leWKm+OAguS/rumjvuWQjeipniBkaXNoZXMg6KaB55So5b2i5a656Kme77ybYXBwZWFsIOaYr+WLleipnu+8j+WQjeipnu+8jGFwcGVhbGluZ2x5IOaYr+WJr+ipnu+8jGFwcGVhbGVkIOaYr+mBjuWOu+W8j+OAgiJ9LHsiYW5zd2VyIjoyLCJ6aCI6IumAmemhnuWNoemAmuWwjeWkp+S6uueahOWQuOW8leWKm+S4jeWmguWwjeWwj+WtqeWkp+OAgiIsIm5vdGUiOiJhcHBlYWzvvIh2aS4g5ZC45byV77yb5pyJ5ZC45byV5Yqb77yJ77ybYXBwZWFsIHRvIHNiIOWwjeafkOS6uuacieWQuOW8leWKm++8jOWQjeipnuS5n+aYryBhcHBlYWzjgIJhcHBlYXLvvIjlh7rnj77vvInjgIFhcHBvaW5077yI5Lu75ZG977yJ44CBYXBwcm92Ze+8iOaJueWHhu+8ieeahueCuiBhcC0g6ZaL6aCt55qE5b2i6L+R5a2X44CCIn0seyJhbnN3ZXIiOjMsInpoIjoi5aW95pWZ57e055+l6YGT5oCO6bq85r+A5Yu155CD5ZOh5pu05Yqq5Yqb57e057+S44CCIiwibm90ZSI6Im1vdGl2YXRl77yIdnQuIOa/gOWLte+8jFNZTiBlbmNvdXJhZ2UsIGluc3BpcmUsIGRyaXZl77yJ77ybbW90aXZhdGUgc2IgdG8gKyBWUiDmv4Dli7Xmn5DkurrlgZrigKbigKbjgILlkI3oqZ4gbW90aXZhdGlvbu+8iOWLleapn++8ieOAgm1vdGlvbu+8iOWLleS9nO+8ieOAgW1lbnRpb27vvIjmj5DliLDvvInjgIFtZWFzdXJl77yI5ris6YeP77yJ54K6IG0g6ZaL6aCt55qE5b2i6L+R5a2X44CCIn0seyJhbnN3ZXIiOjMsInpoIjoi5o+Q5aeG5b6I6IGw5piO77yM5L2G5piv57y65LmP5rqW5pmC5a6M5oiQ5Yqf6Kqy55qE5YuV5Yqb44CCIiwibm90ZSI6Im1vdGl2YXRpb27vvIhuLiBbVV0g5YuV5qmf77yb5YuV5Yqb77yJ77ybbGFjayBtb3RpdmF0aW9uIOe8uuS5j+WLleWKm+OAgnRoZSDlvozpnaLopoHmjqXlkI3oqZ7vvIxtb3RpdmF0ZSDmmK/li5XoqZ7jgIFtb3RpdmF0ZWQg5piv5b2i5a656Kme77yP6YGO5Y675YiG6Kme77ybZW1vdGlvbu+8iOaDhee3ku+8ieiIh+Wtl+WwvuebuOS8vO+8jOaYr+mZt+mYseOAgiJ9LHsiYW5zd2VyIjowLCJ6aCI6IumCo+WOn+acrOWPquaYr+aZrumAmueahOS4gOWAi+aYn+acn+S4gO+8jOebtOWIsOS4gOWAi+Wlh+aAqueahOWMheijuemAgeWIsOaIkeWutumWgOWPo+OAgiIsIm5vdGUiOiJvcmRpbmFyee+8iGFkai4g5pmu6YCa55qE77yMQU5UIHNwZWNpYWwsIHJhcmXvvInvvJthbiBvcmRpbmFyeSBkYXkg5pmu6YCa55qE5LiA5aSp44CCb3JkaW5hcmlseSDmmK/lia/oqZ7vvJtvcmlnaW5hbO+8iOWOn+Wni+eahO+8ieOAgW9yZ2FuaXplZO+8iOaciee1hOe5lOeahO+8ieaYryBvci0g6ZaL6aCt55qE5b2i6L+R5a2X44CCIn0seyJhbnN3ZXIiOjEsInpoIjoi5ri45rOz5ZKM5YGl6KGM5piv5aSP5aSp5b6I5Y+X5q2h6L+O55qE5oi25aSW5rS75YuV44CCIiwibm90ZSI6ImFjdGl2aXR577yIbi4gW0NdIOa0u+WLle+8jHNvbWV0aGluZyB0aGF0IHBlb3BsZSBkbyBmb3IgZW5qb3ltZW50IG9yIHRvIGFjaGlldmUgYSBnb2Fs77yJ77ybb3V0ZG9vciBhY3Rpdml0aWVzIOaItuWklua0u+WLle+8jOWboOeCuiBhbmQg6YCj5o6l5YWp6aCF5rS75YuV77yM6KaB55So6KSH5pW444CCYWN0aXZl77yI5rS76LqN55qE77yJ44CBYWN0aXZlbHnvvIjnqY3mpbXlnLDvvInjgIFhY3Rpb27vvIjooYzli5XvvInpg73kuI3mmK/jgIzmtLvli5XjgI3jgIIifSx7ImFuc3dlciI6MywiemgiOiLnh5/ngavlhpLlh7rnmoTkuIDpu57ngavoirHokL3lnKjkub7ojYnkuIrvvIzlvJXotbfkuobngavngb3jgIIiLCJub3RlIjoic3BhcmvvvIhuLiBbQ10g54Gr6Iqx77yb44CU6Z2I5oSf44CB5rS75Yqb44CB6IiI5aWu55qE44CV54Gr6Iqx77yJ77ybYSBzcGFyayBvZiBob3BlIOS4gOe1suW4jOacm+OAgnNwZWNr77yI5bCP5paR6bue77yJ44CBc3Bvb27vvIjmua/ljJnvvInjgIFzcGFyZe+8iOWkmumkmOeahO+8ieeahueCuiBzcC0g6ZaL6aCt55qE5b2i6L+R5a2X44CCIn0seyJhbnN3ZXIiOjIsInpoIjoi5bCx566X5LqL5oOF5LiN5aaC5L2g5omA6KiI55Wr77yM5Lmf6KaB6Kmm6JGX5L+d5oyB5q2j6Z2i44CCIiwibm90ZSI6InBvc2l0aXZl77yIYWRqLiDmraPpnaLnmoTvvJvnqY3mpbXnmoTvvIxBTlQgbmVnYXRpdmXvvInvvJtzdGF5IC8gdGhpbmsgcG9zaXRpdmUg5L+d5oyB5q2j6Z2i5oCd6ICD44CCbmVnYXRpdmUg6Kqe5oSP55u45Y+N77ybcG9zc2libGXvvIjlj6/og73nmoTvvInjgIFwb2xpdGXvvIjmnInnpq7osoznmoTvvInnmobngrogcCDplovpoK3nmoTlvaLlrrnoqZ7vvIzoqp7mhI/kuI3lkIjjgIIifSx7ImFuc3dlciI6MSwiemgiOiLmlrDogIHluKvkvobkuobkuYvlvozvvIzmiJHlgJHnj63nmoTmsKPmsJvororlvpfmm7Tlpb3kuobjgIIiLCJub3RlIjoiZm9yIHRoZSBiZXR0ZXLvvIjmlLnlloTvvJvororlvpfmm7Tlpb3vvInmmK/lm7rlrprniYfoqp7vvIzku4vns7voqZ7kuIDlrprmmK8gZm9y44CCY2hhbmdlIGZvciB0aGUgYmV0dGVyIOW+gOWlveeahOaWueWQkeaUueiuiu+8jOebuOWPjeiqquazleaYryBmb3IgdGhlIHdvcnNl77yI6K6K5b6X5pu057Of77yJ44CCIn0seyJhbnN3ZXIiOjAsInpoIjoi5q+P5aSp5ZCD5aSq5aSa57OW5Y+v6IO95bCO6Ie06JuA54mZ562J5YGl5bq35ZWP6aGM44CCIiwibm90ZSI6ImxlYWQgdG/vvIjlsI7oh7TvvIxTWU4gcmVzdWx0IGluLCBnaXZlIHJpc2UgdG8sIGJyaW5nIGFib3V077yJ77ybdG8g5piv5LuL57O76Kme77yM5b6M6Z2i5o6l5ZCN6Kme5oiWIFYtaW5n44CC5YW25LuW5LuL57O76KmeIGluIC8gZm9yIC8gYXQg6YO95LiN6IO95ZKMIGxlYWQg5pCt6YWN5oiQ6YCZ5YCL5oSP5oCd44CCIn0seyJhbnN3ZXIiOjAsInpoIjoi6Zuo6LaK5LiL6LaK5aSn77yM5oiR5YCR5bCx5pyd5pyA6L+R55qE5ZKW5ZWh5buz6LWw5Y6744CCIiwibm90ZSI6ImhlYWQgZm9y77yI5YmN5b6A77yMU1lOIG1ha2UgZm9yLCBsZWF2ZSBmb3LvvInvvJvkuInmhYvopo/liYfvvJpoZWFk4oCTaGVhZGVk4oCTaGVhZGVk44CCaG9w77yI6Lez77yJ44CBaGlkZe+8iOi6suiXj++8ieOAgWhvbGTvvIjmj6HkvY/vvInnmoTpgY7ljrvlvI8gaG9wcGVk44CBaGlk44CBaGVsZCDpg73mmK8gaCDplovpoK3nmoTpmbfpmLHvvIzoqp7mhI/kuI3lkIjjgIIifSx7ImFuc3dlciI6MSwiemgiOiLporHpoqjpgY7lvozvvIzolKzoj5znmoTlg7nmoLznuL3mmK/mnIPkuIrmvLLjgIIiLCJub3RlIjoiZ28gdXDvvIjjgJTlg7nmoLzjgIHmlbjph4/nrYnjgJXkuIrljYfvvIxTWU4gaW5jcmVhc2XvvInjgIJnbyBvbu+8iOe5vOe6jO+8ieOAgWdvIG9mZu+8iOOAlOmsp+mQmOOAlemfv+i1t++8m+mboumWi++8ieOAgWdvIGJ577yI44CU5pmC6ZaT44CV57aT6YGO77yJ6Kqe5oSP6YO95LiN5ZCI44CC5Li76KmeIHByaWNlIOaYr+esrOS4ieS6uueoseWWruaVuO+8jOaJgOS7peeUqCBnb2VzIHVw44CCIn0seyJhbnN3ZXIiOjEsInpoIjoi5oiR5YCR6Yyv6YGO5LqG5pyr54+t5YWs6LuK77yM5omA5Lul5pyA5b6M5Y+q5aW96LWw6Lev5Zue5a6244CCIiwibm90ZSI6ImVuZCB1cCArIFYtaW5n77yI5pyA5b6M4oCm4oCm77yb57WC56m24oCm4oCm77yJ77yb5pys5Y+l55So6YGO5Y675byPIGVuZGVkIHVwIHdhbGtpbmfjgIJzdGFuZCB1cO+8iOermei1t+S+hu+8ieOAgWdpdmUgdXDvvIjmlL7mo4TvvInjgIFnZXQgdXDvvIjotbfluorvvInpm5bnhLbkuZ/mjqUgdXDvvIzkvYblvozpnaLmjqUgVi1pbmcg6KGo56S644CM5pyA57WC57WQ5p6c44CN5Y+q5pyJIGVuZCB1cOOAgiJ9LHsiYW5zd2VyIjowLCJ6aCI6IuiHquW+numWi+Wni+mBi+WLleW+jO+8jOa5r+WnhueahOWBpeW6t+eLgOazgeiuiuWlveS6huOAgiIsIm5vdGUiOiJmb3IgdGhlIGJldHRlcu+8iOiuiuW+l+abtOWlve+8ieaYr+WbuuWumueUqOazle+8jGJldHRlciDmmK/mr5TovIPntJrvvIzkuI3og73mj5vmiJAgYmVzdOOAgWdvb2TjgIF3ZWxs44CC55u45Y+N5pivIGZvciB0aGUgd29yc2XvvIjororlvpfmm7Tns5/vvInjgIIifSx7ImFuc3dlciI6MiwiemgiOiLmiJHlgJHmsbrlrprotbDot6/ljrvou4rnq5nvvIzogIzkuI3mmK/mkK3oqIjnqIvou4rjgIIiLCJub3RlIjoiSW5zdGVhZCBvZiArIE4gLyBWLWluZywgUyArIFYgLi4u77yI6ICM5LiN5piv4oCm4oCm77yJ77ybb2Yg5piv5LuL57O76Kme77yM5omA5Lul5b6M6Z2i5o6l5ZCN6Kme5oiW5YuV5ZCN6Kme77yIdGFraW5n77yJ44CC5Zau542o55qEIEluc3RlYWQg5piv5Ymv6Kme77yM5b6M6Z2i5LiN6IO955u05o6l5o6lIFYtaW5n77ybYmVjYXVzZSBvZu+8iOWboOeCuu+8ieOAgWV4Y2VwdO+8iOmZpOS6hu+8ieiqnuaEj+S4jeWQiOOAgiJ9LHsiYW5zd2VyIjozLCJ6aCI6IuaIkem7nuS6huaymeaLie+8jOiAjOS4jeaYr+a8ouWgoeOAgiIsIm5vdGUiOiJpbnN0ZWFkIG9mICsgTu+8iOiAjOmdnuKApuKApu+8ie+8m2EgaGFtYnVyZ2VyIOaYr+WQjeipnu+8jOaJgOS7peeUqOS7i+ezu+ipnueJh+iqniBpbnN0ZWFkIG9m44CCaW5zdGVhZCDmmK/lia/oqZ7vvIzopoHmlL7lnKjlj6XpppbvvIjliqDpgJfomZ/vvInmiJblj6XlsL7vvIzkuI3og73nm7TmjqXmjqXlkI3oqZ7vvJtyYXRoZXIg6ZyA6KaB5pCt6YWNIHRoYW7vvJtiZXNpZGVzIOaYr+OAjOmZpOKApuKApuS5i+WklumChOacieOAjeOAgiJ9LHsiYW5zd2VyIjozLCJ6aCI6Ium6l+iOjuaykuacieWOu+a0vuWwje+8jOWPjeiAjOW+heWcqOWutuijoeiugOabuOOAgiIsIm5vdGUiOiJJbnN0ZWFkLCBTICsgVu+8iOWPjeiAjO+8m+WPluiAjOS7o+S5i++8ie+8mmluc3RlYWQg5piv5Ymv6Kme77yM5YmN5LiA5Y+l5bi45pyJ5ZCm5a6a5Y+l77yIZGlkbid0IGdv77yJ77yM5b6M6Z2i5Yqg6YCX6Jmf5YaN5o6l5a6M5pW05Y+l5a2Q44CCSW5zdGVhZCBvZiDlvozpnaLopoHmjqXlkI3oqZ7miJYgVi1pbmfvvIzkuI3og73mjqXpgJfomZ/oiIflrozmlbTlj6XvvJtyYXRoZXIg5LiN6IO95Zau542o5pS+5Y+l6aaW6YCZ5qij55So77ybZXZlbiB0aG91Z2gg5piv6YCj5o6l6Kme77yM6Kqe5oSP54K644CM6ZuW54S244CN44CCIn0seyJhbnN3ZXIiOjIsInpoIjoi5ZCJ5aeG5rKS5pyJ6LK35paw6IWz6LiP6LuK77yM6ICM5piv5oqK6Yyi5a2Y6LW35L6G55W25peF6LK744CCIiwibm90ZSI6Ikluc3RlYWQgb2Yg55qEIG9mIOaYr+S7i+ezu+ipnu+8jOW+jOmdouimgeaOpeWQjeipnuaIluWLleWQjeipnu+8iFYtaW5n77yJ77yM5omA5Lul6YG4IGJ1eWluZ+OAguWOn+W9oiBidXnjgIHkuI3lrproqZ4gdG8gYnV544CB6YGO5Y675byPIGJvdWdodCDpg73kuI3og73nm7TmjqXmlL7lnKjku4vns7voqZ7lvozpnaLjgIIifSx7ImFuc3dlciI6MCwiemgiOiLmiJHlvJ/lvJ/mmKjmmZrmspLmnInnnIvpm7voppbvvIzogIzmmK/lvYjkuobpi7znkLTjgIIiLCJub3RlIjoiaW5zdGVhZO+8iGFkdi4g5Y+N6ICM77yb5Y+W6ICM5Luj5LmL77yJ5Y+v5pS+5Zyo5Y+l5bC+77yM6KGo56S644CM5YGa5LqG5Y+m5LiA5Lu25LqL5Y+W5Luj5YmN6Z2i55qE5LqL44CN77yM5b6M6Z2i5LiN6ZyA6KaB5o6l5Lu75L2V5Y+X6Kme44CCaW5zdGVhZCBvZuOAgXJhdGhlciB0aGFuIOW+jOmdoumDveW/hemgiOWGjeaOpeWQjeipnuaIluWLleWQjeipnu+8m3RoYW4g5Zau542o5Ye654++5LiN5ZCI5paH5rOV44CCIn0seyJhbnN3ZXIiOjEsInpoIjoi5omT56C06Iqx55O255qE5piv5oiR5aeK5aeK77yM5LiN5piv5oiR44CCIiwibm90ZSI6IuW8t+iqv+WPpe+8mkl0IGlzIC8gd2FzICsg5by36Kq/55qE6YOo5YiGICsgdGhhdCArIOWFtumkmOmDqOWIhuOAguiLpeW8t+iqv+eahOaYr+S4u+ipnuS4lOeCuuS6uu+8jHRoYXQg5Y+v55SoIHdobyDku6Pmm7/vvIzmiYDku6UgSXQgd2FzIG15IHNpc3RlciB3aG8gYnJva2UgdGhlIHZhc2XjgIJ3aGljaCDmjIfkuovnianjgIF3aGF0IOS4jeiDveW8leWwjuW8t+iqv+WPpeOAgXdob3NlIOaYr+aJgOacieagvO+8jOeahuS4jeWQiOOAgiJ9LHsiYW5zd2VyIjowLCJ6aCI6IuaIkeWAkeWutuaYr+WcqCAyMDE5IOW5tOaQrOWIsOWPsOS4reeahOOAgiIsIm5vdGUiOiLlvLfoqr/lj6XvvJpJdCB3YXMgKyDlvLfoqr/nmoTmmYLplpPlia/oqZ4gKyB0aGF0ICsg5YW26aSY6YOo5YiG44CC5Y6f5Y+lIE15IGZhbWlseSBtb3ZlZCB0byBUYWljaHVuZyBpbiAyMDE5LiDmioogaW4gMjAxOSDnp7vliLAgSXQgd2FzIOS5i+W+jO+8jOWFtumkmOaOpeWcqCB0aGF0IOW+jOmdouOAguW8t+iqv+WJr+ipnu+8iOeJh+iqnu+8ieaZguWPquiDveeUqCB0aGF077yM5LiN55SoIHdoYXQgLyB3aGVyZSAvIHdoeeOAgiJ9LHsiYW5zd2VyIjoxLCJ6aCI6IuePjeWmruWcqOWknOW4guiyt+eahOaYr+mCo+S7tue0heiJsua0i+ijneOAgiIsIm5vdGUiOiLlvLfoqr/lj6XvvJrlvLfoqr/lj5foqZ4gdGhlIHJlZCBkcmVzc++8iOeJqe+8ie+8jOWFtumkmOmDqOWIhueUqCB0aGF0IOmAo+aOpe+8mkl0IHdhcyB0aGUgcmVkIGRyZXNzIHRoYXQgSmVubnkgYm91Z2h0IGF0IHRoZSBuaWdodCBtYXJrZXTjgIJ3aG8gLyB3aG9tIOWPquiDveS7o+abv+S6uu+8m3doYXQg5LiN6IO95byV5bCO5by36Kq/5Y+l44CCIn0seyJhbnN3ZXIiOjIsInpoIjoi6aKx6aKo5piv5LiK5YCL5pif5pyf5LqU55m76Zm45p2x6YOo5rW35bK455qE44CCIiwibm90ZSI6IuW8t+iqv+WPpeeahOWbuuWumuWPpeWei+aYryBJdCBpcyAvIHdhcyArIOW8t+iqv+mDqOWIhiArIHRoYXQgKyDlhbbppJjvvIzmiYDku6XplovpoK3lv4XpoIjmmK8gSXTjgIJUaGF044CBVGhpcyDpg73kuI3og73lj5bku6MgaXQg55qE5L2N572u77yMdGhlcmUg5YmH5piv5a2Y5Zyo5Y+l77yIdGhlcmUgd2FzIC4uLu+8ieeahOeUqOazleOAgiJ9LHsiYW5zd2VyIjowLCJ6aCI6IuebtOWIsOaIkeWIsOS6hui7iuerme+8jOaJjeeZvOePvuaJi+apn+S4jeimi+S6huOAgiIsIm5vdGUiOiLlvLfoqr/lj6XkuZ/lj6/ku6XlvLfoqr/lia/oqZ7lrZDlj6XvvJpJdCBpcyArIOWJr+ipnuWtkOWPpe+8iHdoZW4gSSBnb3QgdG8gdGhlIHN0YXRpb27vvIkrIHRoYXQgKyDlhbbppJjpg6jliIbjgILmraTmmYIgdGhhdCDkuI3og73mj5vmiJAgd2hhdOOAgXdoaWNoIOaIliB3aG/vvIh3aG8g5Y+q6IO955So5Zyo5by36Kq/44CM5Lq644CN55qE5Li76Kme77yJ44CCIn1d"
+}
