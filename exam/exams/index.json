@@ -1,6 +1,13 @@
 {
   "exams": [
     {
+      "id": "1229",
+      "title": "2026/12/29",
+      "scope": "第五、六課綜合複習：單字・片語・文法",
+      "questionCount": 60,
+      "file": "exams/1229.json"
+    },
+    {
       "id": "1222",
       "title": "2026/12/22",
       "scope": "第六課：單字・片語・文法（Instead of / instead、強調句 It is … that …）",
